@@ -22,6 +22,7 @@ model User {
   role      Role     @default(STAFF)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  transactions StockTransaction[]
 }
 
 enum Role {
@@ -29,3 +30,83 @@ enum Role {
   STAFF
   VIEWER
 }
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  sku         String   @unique
+  price       Float
+  quantity    Int
+  categoryId  String
+  supplierId  String
+  expiryDate  DateTime? // optional
+  batchNumber String?   // optional
+  barcode     String?   // optional
+  warehouseId String
+
+  // relations
+  category Category @relation(fields: [categoryId], references: [id])
+  supplier Supplier @relation(fields: [supplierId], references: [id])
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
+  transactions StockTransaction[]
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String
+  products Product[] // reverse relation
+}
+
+model Supplier {
+  id       String    @id @default(uuid())
+  name     String
+  email    String?
+  phone    String?
+  address  String?
+  products Product[] // reverse relation
+  transactions StockTransaction[]
+}
+
+model Customer {
+  id        String    @id @default(uuid())
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  transactions StockTransaction[]
+}
+
+model StockTransaction {
+  id         String   @id @default(uuid())
+  type       TransactionType
+  quantity   Int
+  date       DateTime @default(now())
+  productId  String
+  userId     String
+  supplierId String?
+  customerId String?
+
+  product    Product  @relation(fields: [productId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+enum TransactionType {
+  IN
+  OUT
+}
+
+model Setting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+model Warehouse {
+  id       String    @id @default(uuid())
+  name     String
+  location String?
+  products Product[]
+}
+
