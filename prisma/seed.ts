@@ -26,6 +26,55 @@ async function main() {
     skipDuplicates: true,
   })
 
+  // Create a supplier first
+  const supplier = await prisma.supplier.create({
+    data: {
+      name: 'General Supplier',
+      email: 'supplier@example.com',
+      phone: '123-456-7890',
+      address: '123 Main St'
+    }
+  })
+
+  // Get the first category and warehouse for products
+  const category = await prisma.category.findFirst()
+  const warehouse = await prisma.warehouse.findFirst()
+
+  if (category && warehouse) {
+    await prisma.product.createMany({
+      data: [
+        { 
+          name: 'Aspirin', 
+          sku: 'ASP-001',
+          price: 5.99, 
+          quantity: 100,
+          categoryId: category.id,
+          supplierId: supplier.id,
+          warehouseId: warehouse.id
+        },
+        { 
+          name: 'Laptop', 
+          sku: 'LAP-001',
+          price: 899.99, 
+          quantity: 25,
+          categoryId: category.id,
+          supplierId: supplier.id,
+          warehouseId: warehouse.id
+        },
+        { 
+          name: 'Bread', 
+          sku: 'BRD-001',
+          price: 2.49, 
+          quantity: 50,
+          categoryId: category.id,
+          supplierId: supplier.id,
+          warehouseId: warehouse.id
+        },
+      ],
+      skipDuplicates: true,
+    })
+  }
+
   console.log('✅ Database seeding complete')
 }
 
