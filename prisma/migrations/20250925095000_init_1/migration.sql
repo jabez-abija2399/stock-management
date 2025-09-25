@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('ADMIN', 'STAFF', 'VIEWER');
+CREATE TYPE "Role" AS ENUM ('SUPER_ADMIN', 'ADMIN', 'STAFF', 'VIEWER');
 
 -- CreateEnum
 CREATE TYPE "TransactionType" AS ENUM ('IN', 'OUT');

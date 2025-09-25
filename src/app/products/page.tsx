@@ -1,4 +1,4 @@
-import prisma from "@/lib/db"
+import { prisma } from "@/lib/db"
 import { DataTable } from "./data-table"
 import { columns } from "./columns"
 

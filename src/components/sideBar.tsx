@@ -41,15 +41,15 @@ export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProp
     return (
         <>
         {/* // Desktop Sidebar hidden on mobile */}
-        <aside className="hidden md:flex md:w-64 flex-col border-r border-slate-300">
-            <div className="p-4 border-b border-slate-300">
+        <aside className="hidden md:flex md:w-64 flex-col border-r border-border">
+            <div className="p-4 border-b border-border">
                 <Link href="/" className="flex items-center gap-3">  
-                <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex 
+                <div className="w-10 h-10 rounded-lg bg-primary text-primary-foreground flex 
                 items-center justify-center font-bold">SM</div>
                 <div>
                     <div className="font-semibold">STOCK MANAGEMENT</div>
 
-                    <div className="text-xs text-slate-500">Dashboard</div>
+                    <div className="text-xs text-muted-foreground">Dashboard</div>
                 </div>
                 </Link> 
             </div>
@@ -63,7 +63,7 @@ export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProp
                         href={item.href} 
                         key={item.href}
                         className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors duration-150 ${
-                            Active ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+                            Active ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:bg-muted'
                             }`}
                         >
                             <Icon className="w-5 h-5" />
@@ -75,7 +75,7 @@ export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProp
             </nav>
 
             <div>
-                <Button variant="ghost" size="icon" className="w-full text-left px-3 py-2 rounded-md hover:bg-slate-50">Help & Support</Button>
+                <Button variant="ghost" size="icon" className="w-full text-left px-3 py-2 rounded-md hover:bg-muted">Help & Support</Button>
             </div>
 
         </aside>
@@ -84,10 +84,10 @@ export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProp
         {mobileMenuOpen && (
             <div className="fixed inset-0 z-40 md:hidden">
                 <div className="absolute inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
-                <div className="absolute top-0 left-0 w-64 h-full bg-white p-4">
+                <div className="absolute top-0 left-0 w-64 h-full bg-card p-4">
                 <div className="flex items-center justify-between mb-4">
                     <Link className="flex items-center gap-3" href="/"> 
-                      <div className="w-8 h-8 rounded bg-indigo-600 text-white flex items-center 
+                      <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center 
                       justify-center font-bold">SM</div>
                       <div className="font-semibold">STOCK MANAGEMENT</div>
                     </Link>
@@ -102,7 +102,7 @@ export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProp
                         return (
                             <Link href={item.href} key={item.href}
                              onClick={() => setMobileMenuOpen(false)}
-                             className="flex items-center gap-3 px-3 py-2 rounded-md text-slate-700 hover:bg-slate-50"
+                             className="flex items-center gap-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-muted"
 >
                                 <Icon className="w-5 h-5" />
                                 <span>{item.name}</span>
