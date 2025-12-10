@@ -26,7 +26,7 @@ const NAV: NavItem[] = [
     { name: "Products", href: "/products", icon: Box },
     { name: "Stock In", href: "/stock/in", icon: Archive },
     { name: "Stock Out", href: "/stock/out", icon: Truck },
-    { name: "Suppliers", href: "/suppliers", icon: Users },
+    { name: "Suppliers", href: "/supplier", icon: Users },
     { name: "Customers", href: "/customers", icon: Users },
     { name: "Settings", href: "/settings", icon: Settings },
 
