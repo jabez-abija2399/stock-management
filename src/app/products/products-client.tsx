@@ -63,19 +63,19 @@ export default function ProductsClient({ products, categories, suppliers, wareho
         />
         <DropdownFilter
           label="All Categories"
-          options={categories.map((category) => ({ label: category.name, value: category.name }))}
+          options={categories.map((category) => ({ label: category.name, value: category.id }))}
           selected={category}
           onChange={setCategory}
         />
         <DropdownFilter
           label="All Suppliers"
-          options={suppliers.map((supplier) => ({ label: supplier.name, value: supplier.name }))}
+          options={suppliers.map((supplier) => ({ label: supplier.name, value: supplier.id }))}
           selected={supplier}
           onChange={setSupplier}
         />
         <DropdownFilter
           label="All Warehouses"
-          options={warehouses.map((warehouse) => ({ label: warehouse.name, value: warehouse.name }))}
+          options={warehouses.map((warehouse) => ({ label: warehouse.name, value: warehouse.id }))}
           selected={warehouse}
           onChange={setWarehouse}
         />
