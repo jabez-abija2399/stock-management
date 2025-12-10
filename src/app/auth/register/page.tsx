@@ -23,7 +23,6 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (data: RegisterFormData) => {
-    console.log("Form data:", data); // Debug log
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -40,7 +39,7 @@ export default function RegisterPage() {
         const errorText = await res.text();
         toast.error(errorText || "Failed to register user");
       }
-    } catch (error) {
+    } catch {
       toast.error("Network error. Please try again.");
     }
   };

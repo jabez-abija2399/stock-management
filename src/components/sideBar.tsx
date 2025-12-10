@@ -3,30 +3,32 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
-     Home,
+    Home,
     Box,
     Archive,
     Truck,
     Users,
     Settings,
     XIcon,
+    LucideIcon,
 } from "lucide-react"
 import { Button } from "./ui/button"
+import ThemeSwitch from "./themeSwitch"
 
 type NavItem = {
     name: string
-    icon: React.ComponentType<any>
+    icon: LucideIcon
     href: string
 }
 
 const NAV: NavItem[] = [
-    {name: "Dashboard", href: "/", icon: Home},
-    {name: "Products", href: "/products", icon: Box},
-    {name: "Stock In", href: "/stock/in", icon: Archive},
-    {name: "Stock Out", href: "/stock/out", icon: Truck},
-    {name: "Suppliers", href: "/suppliers", icon: Users},
-    {name: "Customers", href: "/customers", icon: Users},
-    {name: "Settings", href: "/settings", icon: Settings},
+    { name: "Dashboard", href: "/", icon: Home },
+    { name: "Products", href: "/products", icon: Box },
+    { name: "Stock In", href: "/stock/in", icon: Archive },
+    { name: "Stock Out", href: "/stock/out", icon: Truck },
+    { name: "Suppliers", href: "/suppliers", icon: Users },
+    { name: "Customers", href: "/customers", icon: Users },
+    { name: "Settings", href: "/settings", icon: Settings },
 
 ]
 
@@ -35,85 +37,94 @@ interface SideBarProps {
     mobileMenuOpen: boolean;
 }
 
-export default function SideBar({setMobileMenuOpen, mobileMenuOpen}: SideBarProps) {
+export default function SideBar({ setMobileMenuOpen, mobileMenuOpen }: SideBarProps) {
     const pathname = usePathname()
 
     return (
         <>
-        {/* // Desktop Sidebar hidden on mobile */}
-        <aside className="hidden md:flex md:w-64 flex-col border-r border-border">
-            <div className="p-4 border-b border-border">
-                <Link href="/" className="flex items-center gap-3">  
-                <div className="w-10 h-10 rounded-lg bg-primary text-primary-foreground flex 
-                items-center justify-center font-bold">SM</div>
-                <div>
-                    <div className="font-semibold">STOCK MANAGEMENT</div>
+            {/* // Desktop Sidebar hidden on mobile */}
+            <aside className="hidden md:flex md:w-64 flex-col border-r border-border/40 bg-background/95 backdrop-blur-xl h-screen sticky top-0 shadow-lg relative overflow-hidden">
+                {/* Decorative gradient blob */}
+                <div className="absolute top-0 left-0 w-full h-32 bg-primary/10 blur-3xl pointer-events-none" />
 
-                    <div className="text-xs text-muted-foreground">Dashboard</div>
-                </div>
-                </Link> 
-            </div>
-
-            <nav className="p-3 space-y-1" aria-label="Main navigation"> 
-                {NAV.map((item) => {
-                    const Active = pathname === item.href
-                    const Icon = item.icon
-                    return (
-                        <Link 
-                        href={item.href} 
-                        key={item.href}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors duration-150 ${
-                            Active ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:bg-muted'
-                            }`}
-                        >
-                            <Icon className="w-5 h-5" />
-                            <span>{item.name}</span>
-                        </Link>
-                    )
-                })}
-
-            </nav>
-
-            <div>
-                <Button variant="ghost" size="icon" className="w-full text-left px-3 py-2 rounded-md hover:bg-muted">Help & Support</Button>
-            </div>
-
-        </aside>
-
-        {/* mobile sidebar */}
-        {mobileMenuOpen && (
-            <div className="fixed inset-0 z-40 md:hidden">
-                <div className="absolute inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
-                <div className="absolute top-0 left-0 w-64 h-full bg-card p-4">
-                <div className="flex items-center justify-between mb-4">
-                    <Link className="flex items-center gap-3" href="/"> 
-                      <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center 
-                      justify-center font-bold">SM</div>
-                      <div className="font-semibold">STOCK MANAGEMENT</div>
+                <div className="p-6 border-b border-border/40 relative z-10">
+                    <Link href="/" className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground flex 
+                items-center justify-center font-bold shadow-md shadow-primary/20">SM</div>
+                        <div>
+                            <div className="font-bold tracking-tight text-foreground">STOCK MGT</div>
+                            <div className="text-xs text-muted-foreground font-medium">Enterprise Edition</div>
+                        </div>
                     </Link>
-                    <Button aria-label="Close menu" className="p-2"
-                     onClick={() => setMobileMenuOpen(false)}> <XIcon /> </Button>
-
                 </div>
 
-                <nav className="space-y-1" aria-label="Mobile navigation">
+                <nav className="p-4 space-y-1.5 flex-1 relative z-10" aria-label="Main navigation">
                     {NAV.map((item) => {
+                        const Active = pathname === item.href
                         const Icon = item.icon
                         return (
-                            <Link href={item.href} key={item.href}
-                             onClick={() => setMobileMenuOpen(false)}
-                             className="flex items-center gap-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-muted"
->
-                                <Icon className="w-5 h-5" />
+                            <Link
+                                href={item.href}
+                                key={item.href}
+                                className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary ${Active
+                                    ? 'bg-primary/10 text-primary font-semibold shadow-sm border border-primary/10'
+                                    : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                                    }`}
+                            >
+                                <Icon className={`w-5 h-5 transition-colors ${Active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
                                 <span>{item.name}</span>
+                                {Active && (
+                                    <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow shadow-primary/50" />
+                                )}
                             </Link>
                         )
                     })}
-
                 </nav>
+
+                <div className="p-4 border-t border-border/40 relative z-10">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-card/50 border border-border/50 hover:bg-card/80 transition-colors">
+                        <span className="text-sm font-medium text-foreground">Appearance</span>
+                        <ThemeSwitch />
+                    </div>
                 </div>
-            </div>
-        )}
+            </aside>
+            {/* mobile sidebar */}
+            {mobileMenuOpen && (
+                <div className="fixed inset-0 z-40 md:hidden">
+                    <div className="absolute inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
+                    <div className="absolute top-0 left-0 w-64 h-full bg-card p-4">
+                        <div className="flex items-center justify-between mb-4">
+                            <Link className="flex items-center gap-3" href="/">
+                                <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center 
+                      justify-center font-bold">SM</div>
+                                <div className="font-semibold">STOCK MANAGEMENT</div>
+                            </Link>
+                            <Button aria-label="Close menu" className="p-2"
+                                onClick={() => setMobileMenuOpen(false)}> <XIcon /> </Button>
+
+                        </div>
+
+                        <nav className="space-y-1" aria-label="Mobile navigation">
+                            {NAV.map((item) => {
+                                const Icon = item.icon
+                                return (
+                                    <Link href={item.href} key={item.href}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-muted"
+                                    >
+                                        <Icon className="w-5 h-5" />
+                                        <span>{item.name}</span>
+                                    </Link>
+                                )
+                            })}
+                            <div className="flex items-center gap-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-muted">
+                                <ThemeSwitch />
+                                <span>Theme</span>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            )}
         </>
 
     )

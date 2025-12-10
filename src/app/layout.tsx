@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import ClientLayout from "./client-layout"
 import { Toaster } from "react-hot-toast"
+import Providers from "./providers"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,10 +26,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-background ">
-        <ClientLayout>{children}</ClientLayout>
-        <Toaster position="top-right" />
+    <html lang="en" suppressHydrationWarning>
+      <body className={`min-h-screen bg-background ${geistSans.variable} ${geistMono.variable}`}>
+        <Providers>
+          <ClientLayout>{children}</ClientLayout>
+          <Toaster position="top-right" />
+        </Providers>
       </body>
     </html>
   )

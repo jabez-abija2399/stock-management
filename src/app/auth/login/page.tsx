@@ -11,15 +11,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, LoaderIcon } from "lucide-react";
+import { useEffect } from "react";
+import { useSession } from "next-auth/react";
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
     const router = useRouter();
-    const form = useForm<LoginFormData>({
-        resolver: zodResolver(loginSchema),
-        defaultValues: { email: "", password: "" }
-    });
+    const { data: session } = useSession();
+   
+
+    // Redirect logged-in users automatically
+  useEffect(() => {
+    if (session) {
+      router.replace("/"); // redirect to dashboard
+    }
+  }, [session, router]);
+
+  const form = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" }
+});
+
 
     const onSubmit = async (data: LoginFormData) => {
         const res = await signIn("credentials", {
@@ -34,6 +47,12 @@ export default function LoginPage() {
         } else {
             toast.error("Invalid credentials");
         }
+        }
+
+        if (session) {
+            return(
+                <LoaderIcon />
+            )
         }
 
     return (

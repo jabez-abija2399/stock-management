@@ -1,8 +1,54 @@
+/**
+ * Products Page (Server Component)
+ * 
+ * Performance Optimizations:
+ * 1. Revalidate cache every 60 seconds (not on every visit)
+ * 2. Parallel data fetching (all queries run at once)
+ * 3. Loading state handled by loading.tsx
+ * 
+ * How caching works:
+ * - First visit: Fetches from database (slow)
+ * - Next 60 seconds: Serves from cache (fast!)
+ * - After 60 seconds: Fetches fresh data
+ */
+
 import { prisma } from "@/lib/db"
-import { DataTable } from "./data-table"
-import { columns } from "./columns"
+import ProductsClient from "./products-client"
+
+// Tell Next.js to cache this page for 60 seconds
+// This means: Don't hit database on every visit
+export const revalidate = 60; // seconds
 
 export default async function ProductsPage() {
-  const products = await prisma.product.findMany()
-  return <DataTable columns={columns} data={products} />
+  // Fetch all data in parallel (faster than sequential)
+  // Promise.all runs all queries at the same time
+  const [products, categories, suppliers, warehouses] = await Promise.all([
+    prisma.product.findMany({
+      orderBy: { name: 'asc' },
+      // Include related data to avoid N+1 queries
+      include: {
+        category: true,
+        supplier: true,
+        warehouse: true,
+      },
+    }),
+    prisma.category.findMany({
+      orderBy: { name: 'asc' },
+    }),
+    prisma.supplier.findMany({
+      orderBy: { name: 'asc' },
+    }),
+    prisma.warehouse.findMany({
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+
+  return (
+    <ProductsClient
+      products={products}
+      categories={categories}
+      suppliers={suppliers}
+      warehouses={warehouses}
+    />
+  );
 }
