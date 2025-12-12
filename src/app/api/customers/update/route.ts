@@ -1,0 +1,37 @@
+import { prisma } from "@/lib/db";
+import { customerSchema } from "@/lib/validation/customerSchema";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+export async function PUT(req: Request) {
+  try {
+    const body = await req.json();
+    const result = customerSchema
+      .extend({ id: z.string().uuid() })
+      .safeParse(body);
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { id, ...data } = result.data;
+
+    const customer = await prisma.customer.update({
+      where: { id },
+      data: {
+        ...data,
+      },
+    });
+
+    return NextResponse.json(customer);
+  } catch (error) {
+    console.error("Error updating customer:", error);
+    return NextResponse.json(
+      { error: "Failed to update customer" },
+      { status: 500 }
+    );
+  }
+}

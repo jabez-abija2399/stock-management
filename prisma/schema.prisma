@@ -10,13 +10,13 @@ datasource db {
 }
 
 model Category {
-  id      String    @id
+  id      String    @id @default(cuid())
   name    String
   Product Product[]
 }
 
 model Customer {
-  id               String             @id
+  id               String             @id @default(cuid())
   name             String
   email            String?
   phone            String?
@@ -25,7 +25,7 @@ model Customer {
 }
 
 model Product {
-  id               String             @id
+  id               String             @id @default(cuid())
   name             String
   sku              String             @unique
   price            Float
@@ -43,13 +43,13 @@ model Product {
 }
 
 model Setting {
-  id    String @id
+  id    String @id @default(cuid())
   key   String @unique
   value String
 }
 
 model StockTransaction {
-  id         String          @id
+  id         String          @id @default(cuid())
   type       TransactionType
   quantity   Int
   date       DateTime        @default(now())
@@ -64,7 +64,7 @@ model StockTransaction {
 }
 
 model Supplier {
-  id               String             @id
+  id               String             @id @default(cuid())
   name             String
   email            String?
   phone            String?
@@ -74,7 +74,7 @@ model Supplier {
 }
 
 model User {
-  id               String             @id
+  id               String             @id @default(cuid())
   name             String
   email            String             @unique
   password         String
@@ -85,7 +85,7 @@ model User {
 }
 
 model Warehouse {
-  id       String    @id
+  id       String    @id @default(cuid())
   name     String
   location String?
   Product  Product[]
