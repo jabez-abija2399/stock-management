@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Category {
+  id      String    @id @default(cuid())
+  name    String
+  Product Product[]
+}
+
+model Customer {
+  id               String             @id @default(cuid())
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  StockTransaction StockTransaction[]
+}
+
+model Product {
+  id               String             @id @default(cuid())
+  name             String
+  sku              String             @unique
+  price            Float
+  quantity         Int
+  categoryId       String
+  supplierId       String
+  expiryDate       DateTime?
+  batchNumber      String?
+  barcode          String?
+  warehouseId      String
+  Category         Category           @relation(fields: [categoryId], references: [id])
+  Supplier         Supplier           @relation(fields: [supplierId], references: [id])
+  Warehouse        Warehouse          @relation(fields: [warehouseId], references: [id])
+  StockTransaction StockTransaction[]
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model StockTransaction {
+  id         String          @id @default(cuid())
+  type       TransactionType
+  quantity   Int
+  date       DateTime        @default(now())
+  productId  String
+  userId     String
+  supplierId String?
+  customerId String?
+  Customer   Customer?       @relation(fields: [customerId], references: [id])
+  Product    Product         @relation(fields: [productId], references: [id])
+  Supplier   Supplier?       @relation(fields: [supplierId], references: [id])
+  User       User            @relation(fields: [userId], references: [id])
+}
+
+model Supplier {
+  id               String             @id @default(cuid())
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  Product          Product[]
+  StockTransaction StockTransaction[]
+}
+
+model User {
+  id               String             @id @default(cuid())
+  name             String
+  email            String             @unique
+  password         String
+  role             Role               @default(STAFF)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime
+  StockTransaction StockTransaction[]
+}
+
+model Warehouse {
+  id       String    @id @default(cuid())
+  name     String
+  location String?
+  Product  Product[]
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+  VIEWER
+}
+
+enum TransactionType {
+  IN
+  OUT
+}

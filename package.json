@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test:prisma": "tsx src/scripts/testPrisma.ts",
-    "seed": "npx prisma db seed"
+    "seed": "npx prisma db seed",
+    "db:switch:postgres": "cp prisma/schema.postgres.prisma prisma/schema.prisma && npx prisma generate",
+    "db:switch:mysql": "cp prisma/schema.mysql.prisma prisma/schema.prisma && npx prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
