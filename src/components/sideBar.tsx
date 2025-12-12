@@ -11,6 +11,7 @@ import {
     Settings,
     XIcon,
     LucideIcon,
+    BarChart
 } from "lucide-react"
 import { Button } from "./ui/button"
 import ThemeSwitch from "./themeSwitch"
@@ -28,6 +29,7 @@ const NAV: NavItem[] = [
     { name: "Stock Out", href: "/stock/out", icon: Truck },
     { name: "Suppliers", href: "/supplier", icon: Users },
     { name: "Customers", href: "/customers", icon: Users },
+    { name: "Reports", href: "/reports", icon: BarChart },
     // { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
 
 ]
