@@ -11,6 +11,6 @@ const AddSupplierPage = async () => {
             <SupplierForm categories={categories} suppliers={suppliers} warehouses={warehouses} />
         </div>
     )   
-}
+} 
 
 export default AddSupplierPage

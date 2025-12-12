@@ -28,7 +28,7 @@ const NAV: NavItem[] = [
     { name: "Stock Out", href: "/stock/out", icon: Truck },
     { name: "Suppliers", href: "/supplier", icon: Users },
     { name: "Customers", href: "/customers", icon: Users },
-    { name: "Settings", href: "/settings", icon: Settings },
+    // { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
 
 ]
 
@@ -66,6 +66,7 @@ export default function SideBar({ setMobileMenuOpen, mobileMenuOpen }: SideBarPr
                             <Link
                                 href={item.href}
                                 key={item.href}
+                                prefetch={true}
                                 className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary ${Active
                                     ? 'bg-primary/10 text-primary font-semibold shadow-sm border border-primary/10'
                                     : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
@@ -106,14 +107,22 @@ export default function SideBar({ setMobileMenuOpen, mobileMenuOpen }: SideBarPr
 
                         <nav className="space-y-1" aria-label="Mobile navigation">
                             {NAV.map((item) => {
+                                const Active = pathname === item.href
                                 const Icon = item.icon
                                 return (
                                     <Link href={item.href} key={item.href}
+                                        prefetch={true}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-2 rounded-md text-muted-foreground hover:bg-muted"
+                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ${Active
+                                            ? 'bg-primary/10 text-primary font-semibold shadow-sm border border-primary/10'
+                                            : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                                            }`}
                                     >
-                                        <Icon className="w-5 h-5" />
+                                        <Icon className={`w-5 h-5 transition-colors ${Active ? 'text-primary' : 'text-muted-foreground'}`} />
                                         <span>{item.name}</span>
+                                        {Active && (
+                                            <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shadow shadow-primary/50" />
+                                        )}
                                     </Link>
                                 )
                             })}

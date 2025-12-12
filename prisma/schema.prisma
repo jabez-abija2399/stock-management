@@ -1,28 +1,94 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
-                                                                                                                                                                                                                                                                                                                                                                                            
+
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+model Category {
+  id      String    @id
+  name    String
+  Product Product[]
+}
+
+model Customer {
+  id               String             @id
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  StockTransaction StockTransaction[]
+}
+
+model Product {
+  id               String             @id
+  name             String
+  sku              String             @unique
+  price            Float
+  quantity         Int
+  categoryId       String
+  supplierId       String
+  expiryDate       DateTime?
+  batchNumber      String?
+  barcode          String?
+  warehouseId      String
+  Category         Category           @relation(fields: [categoryId], references: [id])
+  Supplier         Supplier           @relation(fields: [supplierId], references: [id])
+  Warehouse        Warehouse          @relation(fields: [warehouseId], references: [id])
+  StockTransaction StockTransaction[]
+}
+
+model Setting {
+  id    String @id
+  key   String @unique
+  value String
+}
+
+model StockTransaction {
+  id         String          @id
+  type       TransactionType
+  quantity   Int
+  date       DateTime        @default(now())
+  productId  String
+  userId     String
+  supplierId String?
+  customerId String?
+  Customer   Customer?       @relation(fields: [customerId], references: [id])
+  Product    Product         @relation(fields: [productId], references: [id])
+  Supplier   Supplier?       @relation(fields: [supplierId], references: [id])
+  User       User            @relation(fields: [userId], references: [id])
+}
+
+model Supplier {
+  id               String             @id
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  Product          Product[]
+  StockTransaction StockTransaction[]
+}
+
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(STAFF)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  transactions StockTransaction[]
+  id               String             @id
+  name             String
+  email            String             @unique
+  password         String
+  role             Role               @default(STAFF)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime
+  StockTransaction StockTransaction[]
+}
+
+model Warehouse {
+  id       String    @id
+  name     String
+  location String?
+  Product  Product[]
 }
 
 enum Role {
@@ -32,82 +98,7 @@ enum Role {
   VIEWER
 }
 
-model Product {
-  id          String   @id @default(uuid())
-  name        String
-  sku         String   @unique
-  price       Float
-  quantity    Int
-  categoryId  String
-  supplierId  String
-  expiryDate  DateTime? // optional
-  batchNumber String?   // optional
-  barcode     String?   // optional
-  warehouseId String
-
-  // relations
-  category Category @relation(fields: [categoryId], references: [id])
-  supplier Supplier @relation(fields: [supplierId], references: [id])
-  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
-  transactions StockTransaction[]
-}
-
-model Category {
-  id       String    @id @default(uuid())
-  name     String
-  products Product[] // reverse relation
-}
-
-model Supplier {
-  id       String    @id @default(uuid())
-  name     String
-  email    String?
-  phone    String?
-  address  String?
-  products Product[] // reverse relation
-  transactions StockTransaction[]
-}
-
-model Customer {
-  id        String    @id @default(uuid())
-  name      String
-  email     String?
-  phone     String?
-  address   String?
-  transactions StockTransaction[]
-}
-
-model StockTransaction {
-  id         String   @id @default(uuid())
-  type       TransactionType
-  quantity   Int
-  date       DateTime @default(now())
-  productId  String
-  userId     String
-  supplierId String?
-  customerId String?
-
-  product    Product  @relation(fields: [productId], references: [id])
-  user       User     @relation(fields: [userId], references: [id])
-  supplier   Supplier? @relation(fields: [supplierId], references: [id])
-  customer   Customer? @relation(fields: [customerId], references: [id])
-}
-
 enum TransactionType {
   IN
   OUT
 }
-
-model Setting {
-  id    String @id @default(uuid())
-  key   String @unique
-  value String
-}
-
-model Warehouse {
-  id       String    @id @default(uuid())
-  name     String
-  location String?
-  products Product[]
-}
-
