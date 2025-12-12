@@ -12,13 +12,13 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 
-interface ProductsClientProps {
+interface SuppliersClientProps {
     suppliers: Supplier[];
 }
 
 
 
-export default function SuppliersClient({ suppliers }: ProductsClientProps) {
+export default function SuppliersClient({ suppliers }: SuppliersClientProps) {
     const [search, setSearch] = useState("");
     const [supplier, setSupplier] = useState<string[]>([]);
     // Optional: filter products based on search

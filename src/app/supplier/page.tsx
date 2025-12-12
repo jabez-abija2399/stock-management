@@ -1,5 +1,5 @@
 /**
- * Products Page (Server Component)
+ * Suppliers Page (Server Component)
  * 
  * Performance Optimizations:
  * 1. Revalidate cache every 60 seconds (not on every visit)
@@ -19,7 +19,7 @@ import SuppliersClient from "./suppliers-client"
 // This means: Don't hit database on every visit
 export const revalidate = 60; // seconds
 
-export default async function ProductsPage() {
+export default async function SuppliersPage() {
   // Fetch all data in parallel (faster than sequential)
   // Promise.all runs all queries at the same time
   const [suppliers] = await Promise.all([

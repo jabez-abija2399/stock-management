@@ -52,9 +52,9 @@ export async function GET(req: NextRequest) {
       skip: skip,           // Skip previous pages
       orderBy: { name: 'asc' },  // Sort A-Z by product name
       include: {
-        category: true,     // Include full category object
-        supplier: true,     // Include full supplier object
-        warehouse: true,    // Include full warehouse object
+        Category: true,     // Include full category object
+        Supplier: true,     // Include full supplier object
+        Warehouse: true,    // Include full warehouse object
       },
     });
 

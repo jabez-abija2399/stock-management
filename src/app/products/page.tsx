@@ -27,9 +27,9 @@ export default async function ProductsPage() {
       orderBy: { name: 'asc' },
       // Include related data to avoid N+1 queries
       include: {
-        category: true,
-        supplier: true,
-        warehouse: true,
+        Category: true,
+        Supplier: true,
+        Warehouse: true,
       },
     }),
     prisma.category.findMany({

@@ -12,31 +12,32 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 
+interface ProductWithRelations extends Product {
+  Category: Category;
+  Supplier: Supplier;
+  Warehouse: Warehouse;
+}
+
 interface ProductsClientProps {
-  products: Product[];
+  products: ProductWithRelations[];
   categories: Category[];
   suppliers: Supplier[];
   warehouses: Warehouse[];
 }
-
-
 
 export default function ProductsClient({ products, categories, suppliers, warehouses }: ProductsClientProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string[]>([]);
   const [supplier, setSupplier] = useState<string[]>([]);
   const [warehouse, setWarehouse] = useState<string[]>([]);
-  // Optional: filter products based on search
-
 
   const filtered = products.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.sku.toLowerCase().includes(search.toLowerCase()) ||
-      suppliers.some(s => s.name.toLowerCase().includes(search.toLowerCase())) ||
-      warehouses.some(w => w.name.toLowerCase().includes(search.toLowerCase())) ||
-      categories.some(c => c.name.toLowerCase().includes(search.toLowerCase()))
-
+      p.Supplier.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.Warehouse.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.Category.name.toLowerCase().includes(search.toLowerCase())
   );
 
 

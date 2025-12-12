@@ -5,18 +5,12 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { supplierSchema, SupplierInput } from "@/lib/validation/supplierSchema"
 import { useCreateSupplier } from "@/lib/hooks/useSuppliers"
-import { Category, Supplier, Warehouse } from "@/generated/prisma"
+
 import toast from "react-hot-toast"
 import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 
-interface SupplierFormProps {
-  categories: Category[]
-  suppliers: Supplier[]
-  warehouses: Warehouse[]
-}
-
-export default function SupplierForm({ categories, suppliers, warehouses, }: SupplierFormProps) {
+export default function SupplierForm() {
   const { register, handleSubmit, formState: { errors } } = useForm<SupplierInput>({
     resolver: zodResolver(supplierSchema),
     defaultValues: {
@@ -30,8 +24,9 @@ export default function SupplierForm({ categories, suppliers, warehouses, }: Sup
   const router = useRouter()
   const onSubmit = (data: SupplierInput) => createSupplier.mutate(data, {
     onSuccess: () => {
-      toast.success("Supplier created successfully")
       router.push("/supplier")
+      console.log("Supplier created successfully", data)
+      toast.success("Supplier created successfully")
       router.refresh()
     },
     onError: (error) => {
@@ -53,7 +48,7 @@ export default function SupplierForm({ categories, suppliers, warehouses, }: Sup
         {createSupplier.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <button type="submit" className="w-full cursor-pointer bg-primary text-white p-2 rounded-md hover:bg-primary/90">
           Add Supplier
         </button>}
-        </form>
+      </form>
     </div>
   )
 }

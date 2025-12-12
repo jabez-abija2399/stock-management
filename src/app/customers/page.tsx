@@ -1,5 +1,5 @@
 /**
- * Products Page (Server Component)
+ * Customers Page (Server Component)
  * 
  * Performance Optimizations:
  * 1. Revalidate cache every 60 seconds (not on every visit)
@@ -27,7 +27,7 @@ export default async function CustomersPage() {
       orderBy: { name: 'asc' },
       // Include related data to avoid N+1 queries
       include: {
-        
+
       },
     }),
   ]);
