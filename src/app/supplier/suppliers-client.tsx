@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
-import { Category, Product, Supplier, Warehouse } from "@/generated/prisma";
+import { Supplier } from "@/generated/prisma";
 import DropdownFilter from "@/components/DropdownFilter";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";

@@ -8,7 +8,7 @@ import {
     Archive,
     Truck,
     Users,
-    Settings,
+    // Settings,
     XIcon,
     LucideIcon,
     BarChart

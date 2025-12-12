@@ -9,10 +9,7 @@ import { useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import { useCreateCustomer } from "@/lib/hooks/useCustomers"
 
-interface CustomerFormProps {
-  }
-
-export default function CustomerForm({ }: CustomerFormProps) {
+export default function CustomerForm() {
   const { register, handleSubmit, formState: { errors } } = useForm<CustomerInput>({
     resolver: zodResolver(customerSchema),
     defaultValues: {

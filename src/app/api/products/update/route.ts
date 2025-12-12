@@ -23,9 +23,9 @@ export async function PUT(req: Request) {
       where: { id },
       data: {
         ...data,
-        category: { connect: { id: categoryId } },
-        supplier: { connect: { id: supplierId } },
-        warehouse: { connect: { id: warehouseId } },
+        Category: { connect: { id: categoryId } },
+        Supplier: { connect: { id: supplierId } },
+        Warehouse: { connect: { id: warehouseId } },
       },
     });
 

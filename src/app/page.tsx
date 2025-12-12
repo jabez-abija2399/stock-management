@@ -16,15 +16,10 @@ import Link from "next/link";
 export const revalidate = 60;
 
 async function getDashboardStats() {
-  const [productCount, lowStockCount, totalValueResult] = await Promise.all([
+  const [productCount, lowStockCount] = await Promise.all([
     prisma.product.count(),
     prisma.product.count({
       where: { quantity: { lte: 10 } }
-    }),
-    prisma.product.aggregate({
-      _sum: {
-        price: true // Approximate total value (price * quantity would be better if calculated)
-      }
     })
   ]);
 

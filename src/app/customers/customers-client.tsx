@@ -5,7 +5,6 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
 import { Customer } from "@/generated/prisma";
-import DropdownFilter from "@/components/DropdownFilter";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 
@@ -18,7 +17,7 @@ interface CustomersClientProps {
 
 
 
-export default function CustomersClient({ customers }:  CustomersClientProps) {
+export default function CustomersClient({ customers }: CustomersClientProps) {
   const [search, setSearch] = useState("");
 
 

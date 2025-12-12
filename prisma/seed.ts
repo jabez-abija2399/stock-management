@@ -94,7 +94,8 @@ async function createAdminUser(prisma: PrismaClient) {
       name: 'Admin User',
       email: 'admin@example.com',
       password,
-      role: 'SUPER_ADMIN'
+      role: 'SUPER_ADMIN',
+      updatedAt: new Date(),
     }
   })
 }
