@@ -24,6 +24,7 @@ export default async function ProductsPage() {
   // Promise.all runs all queries at the same time
   const [products, categories, suppliers, warehouses] = await Promise.all([
     prisma.product.findMany({
+      take: 50, // Limit for build performance
       orderBy: { name: 'asc' },
       // Include related data to avoid N+1 queries
       include: {

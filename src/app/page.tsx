@@ -26,8 +26,10 @@ async function getDashboardStats() {
   // Calculate total inventory value properly if possible, strict SQL needed for sum(price * quantity)
   // For now using sum of prices as placeholder or fetch all for calculation (lightweight for small DBs)
   // Optimization: In real app, use raw SQL or computed field.
+  // Optimization: In real app, use raw SQL or computed field.
   const allProducts = await prisma.product.findMany({
-    select: { price: true, quantity: true }
+    select: { price: true, quantity: true },
+    take: 100 // Limit for performance during dev/build on limited connection
   });
 
   const totalValue = allProducts.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
