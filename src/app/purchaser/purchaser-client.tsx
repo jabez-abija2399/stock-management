@@ -38,7 +38,7 @@ export default function PurchasersClient({ purchasers }: PurchasersClientProps) 
         <h1 className="text-3xl font-bold">Purchasers</h1>
         <Button size="icon"
           className="flex items-center gap-2 justify-center w-[150px] ">
-          <Link href="/purchasers/add" className="flex items-center gap-2 justify-center w-[150px] ">
+          <Link href="/purchaser/add" className="flex items-center gap-2 justify-center w-[150px] ">
             <PlusIcon className="w-4 h-4" />
             Add Purchaser
           </Link>

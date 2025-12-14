@@ -36,7 +36,7 @@ export default function WarehousesClient({ warehouses }: WarehousesClientProps) 
         <h1 className="text-3xl font-bold">Warehouses</h1>
         <Button size="icon"
           className="flex items-center gap-2 justify-center w-[150px] ">
-          <Link href="/warehouses/add" className="flex items-center gap-2 justify-center w-[150px] ">
+          <Link href="/warehouse/add" className="flex items-center gap-2 justify-center w-[150px] ">
             <PlusIcon className="w-4 h-4" />
             Add Warehouse
           </Link>
