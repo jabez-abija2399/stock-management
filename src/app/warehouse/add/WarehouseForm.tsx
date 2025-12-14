@@ -22,7 +22,7 @@ export default function CustomerForm() {
   const onSubmit = (data: WarehouseInput) => createWarehouse.mutate(data, {
     onSuccess: () => {
       toast.success("Warehouse created successfully")
-      router.push("/warehouses")
+      router.push("/warehouse")
       router.refresh()
     },
     onError: (error) => {

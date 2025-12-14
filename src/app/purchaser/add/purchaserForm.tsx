@@ -24,7 +24,7 @@ export default function PurchaserForm() {
   const onSubmit = (data: PurchaserInput) => createPurchaser.mutate(data, {
     onSuccess: () => {
       toast.success("Purchaser created successfully")
-      router.push("/purchasers")
+      router.push("/purchaser")
       router.refresh()
     },
     onError: (error) => {
