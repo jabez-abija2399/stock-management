@@ -22,21 +22,17 @@ export const revalidate = 60; // seconds
 export default async function ProductsPage() {
   // Fetch all data in parallel (faster than sequential)
   // Promise.all runs all queries at the same time
-  const [products, categories, suppliers, warehouses] = await Promise.all([
+  const [products, categories, warehouses] = await Promise.all([
     prisma.product.findMany({
       take: 50, // Limit for build performance
       orderBy: { name: 'asc' },
       // Include related data to avoid N+1 queries
       include: {
         Category: true,
-        Supplier: true,
         Warehouse: true,
       },
     }),
     prisma.category.findMany({
-      orderBy: { name: 'asc' },
-    }),
-    prisma.supplier.findMany({
       orderBy: { name: 'asc' },
     }),
     prisma.warehouse.findMany({
@@ -48,7 +44,6 @@ export default async function ProductsPage() {
     <ProductsClient
       products={products}
       categories={categories}
-      suppliers={suppliers}
       warehouses={warehouses}
     />
   );

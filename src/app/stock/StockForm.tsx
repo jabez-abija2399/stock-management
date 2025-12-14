@@ -3,19 +3,6 @@
  * 
  * Purpose: Form for recording stock movements (in/out)
  * Used by: /stock/in/page.tsx and /stock/out/page.tsx
- * 
- * Props:
- * - type: "in" | "out" - Determines if this is stock in or stock out
- * - products: Array of products to choose from
- * - suppliers: Array of suppliers (for stock in)
- * - customers: Array of customers (for stock out)
- * - warehouses: Array of warehouses
- * 
- * Features:
- * - Form validation (requires all fields)
- * - Loading state during submission
- * - Success/error toast notifications
- * - Auto-refresh data after successful submission
  */
 
 "use client"
@@ -26,167 +13,234 @@ import axios from "axios"
 import toast from "react-hot-toast"
 import { useRouter } from "next/navigation"
 
-import { Product, Supplier, Customer, Warehouse } from "@/generated/prisma"
+import { Product, Supplier, Customer, Warehouse, Purchaser } from "@/generated/prisma"
 
 interface StockFormProps {
-    type: "in" | "out"              // Type of transaction
-    products: Product[]             // Available products
-    suppliers?: Supplier[]          // Available suppliers (for stock in)
-    customers?: Customer[]          // Available customers (for stock out)
-    warehouses: Warehouse[]         // Available warehouses
+    type: "in" | "out"
+    products: Product[]
+    suppliers?: Supplier[]
+    customers?: Customer[]
+    warehouses: Warehouse[]
+    purchasers?: Purchaser[]
 }
 
-export default function StockForm({ type, products, suppliers = [], customers = [], warehouses }: StockFormProps) {
-    // State for quantity input (controlled component)
-    const [quantity, setQuantity] = useState("")
-
-    // State for loading indicator during API call
+export default function StockForm({ type, products, suppliers = [], customers = [], warehouses, purchasers = [] }: StockFormProps) {
     const [loading, setLoading] = useState(false)
-
-    // Next.js router for navigation and data refresh
     const router = useRouter()
 
-    /**
-     * Handle form submission
-     * 
-     * Process:
-     * 1. Prevent default form submission
-     * 2. Collect form data
-     * 3. Send to API endpoint
-     * 4. Show success/error message
-     * 5. Refresh page data if successful
-     * 
-     * @param e - Form event
-     */
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        // Prevent default form submission (which would reload page)
         e.preventDefault()
-
-        // Create FormData object from form element
-        // This extracts all form field values
         const formData = new FormData(e.currentTarget)
 
-        // Build request payload object
-        const data = {
-            productId: formData.get("product"),      // Selected product ID
-            quantity: Number(formData.get("quantity")), // Convert to number
-            partnerId: formData.get("partner"),      // Supplier/customer ID
-            warehouseId: formData.get("warehouse"),  // Warehouse ID
+        let data: any = {
+            productId: formData.get("product"),
+            quantity: Number(formData.get("quantity")),
+        }
+
+        if (type === "in") {
+            data = {
+                ...data,
+                unitCost: Number(formData.get("unitCost")),
+                supplierId: formData.get("supplier") || null,
+                purchaserId: formData.get("purchaser") || null,
+                batchNumber: formData.get("batchNumber") || null,
+                expiryDate: formData.get("expiryDate") || null,
+                condition: formData.get("condition") || null,
+            }
+        } else {
+            data = {
+                ...data,
+                reason: formData.get("reason"),
+                unitPrice: Number(formData.get("unitPrice")),
+                customerId: formData.get("customer") || null,
+                invoiceId: formData.get("invoiceId") || null,
+                notes: formData.get("notes") || null,
+            }
         }
 
         try {
-            // Set loading state to true (disables button, shows "Saving...")
             setLoading(true)
-
-            // Determine API endpoint based on type
-            // Stock In → /api/stock/in
-            // Stock Out → /api/stock/out
             const endpoint = type === "in" ? "/api/stock/in" : "/api/stock/out"
-
-            // Send POST request to API
-            // axios will throw error if response status is 4xx or 5xx
             await axios.post(endpoint, data)
-
-            // Show success notification
-            toast.success(`Stock ${type === "in" ? "In" : "Out"} successful`)
-
-            // Refresh page data to show updated stock levels
-            // This refetches data from server
+            toast.success(`Stock ${type === "in" ? "In" : "Out"} recorded successfully`)
             router.refresh()
-
-            // Clear quantity input
-            setQuantity("")
-
-            // Note: Other fields are uncontrolled, so they keep their values
-            // User can quickly add another transaction for same product/partner
-
+            e.currentTarget.reset()
         } catch (error: any) {
-            // Log error for debugging
             console.error("Stock transaction error:", error)
-
-            // Show error notification
-            // Try to use error message from API response, or show generic message
             toast.error(error.response?.data?.error || "Something went wrong")
-
         } finally {
-            // Always reset loading state, whether success or error
             setLoading(false)
         }
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4 p-4">
-            {/* Form title */}
+        <form onSubmit={handleSubmit} className="space-y-4 p-4 max-w-2xl">
             <h1 className="text-2xl font-bold">
                 Stock {type === "in" ? "In" : "Out"}
             </h1>
 
-            {/* Product selection dropdown */}
-            <select
-                name="product"
-                required
-                className="border rounded p-2 w-full"
-            >
-                <option value="">Select product</option>
-                {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                        {p.name}
-                    </option>
-                ))}
-            </select>
+            {/* Product selection */}
+            <div>
+                <label className="block text-sm font-medium mb-1">Product *</label>
+                <select name="product" required className="border rounded p-2 w-full">
+                    <option value="">Select product</option>
+                    {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                            {p.name} ({p.sku})
+                        </option>
+                    ))}
+                </select>
+            </div>
 
-            {/* Quantity input (controlled component) */}
-            <input
-                type="number"
-                name="quantity"
-                min="1"                          // Must be at least 1
-                value={quantity}                 // Controlled by state
-                onChange={(e) => setQuantity(e.target.value)}  // Update state
-                placeholder="Quantity"
-                required
-                className="border rounded p-2 w-full"
-            />
+            {/* Quantity */}
+            <div>
+                <label className="block text-sm font-medium mb-1">Quantity *</label>
+                <input
+                    type="number"
+                    name="quantity"
+                    min="1"
+                    placeholder="Quantity"
+                    required
+                    className="border rounded p-2 w-full"
+                />
+            </div>
 
-            {/* Partner selection (supplier for IN, customer for OUT) */}
             {type === "in" ? (
-                // Show suppliers for stock in
-                <select name="partner" required className="border rounded p-2 w-full">
-                    <option value="">Select supplier</option>
-                    {suppliers.map((s) => (
-                        <option key={s.id} value={s.id}>
-                            {s.name}
-                        </option>
-                    ))}
-                </select>
+                <>
+                    {/* Stock In specific fields */}
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Unit Cost *</label>
+                        <input
+                            type="number"
+                            name="unitCost"
+                            min="0"
+                            step="0.01"
+                            placeholder="Unit cost"
+                            required
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Supplier</label>
+                        <select name="supplier" className="border rounded p-2 w-full">
+                            <option value="">Select supplier (optional)</option>
+                            {suppliers.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                    {s.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Purchaser</label>
+                        <select name="purchaser" className="border rounded p-2 w-full">
+                            <option value="">Select purchaser (optional)</option>
+                            {purchasers.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Batch Number</label>
+                        <input
+                            type="text"
+                            name="batchNumber"
+                            placeholder="Batch number (optional)"
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Expiry Date</label>
+                        <input
+                            type="date"
+                            name="expiryDate"
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Condition</label>
+                        <input
+                            type="text"
+                            name="condition"
+                            placeholder="Condition (e.g., Good, Damaged)"
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+                </>
             ) : (
-                // Show customers for stock out
-                <select name="partner" required className="border rounded p-2 w-full">
-                    <option value="">Select customer</option>
-                    {customers.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.name}
-                        </option>
-                    ))}
-                </select>
+                <>
+                    {/* Stock Out specific fields */}
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Reason *</label>
+                        <select name="reason" required className="border rounded p-2 w-full">
+                            <option value="">Select reason</option>
+                            <option value="SALE">Sale</option>
+                            <option value="RETURN">Return</option>
+                            <option value="DAMAGE">Damage</option>
+                            <option value="EXPIRED">Expired</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Unit Price *</label>
+                        <input
+                            type="number"
+                            name="unitPrice"
+                            min="0"
+                            step="0.01"
+                            placeholder="Unit price"
+                            required
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Customer</label>
+                        <select name="customer" className="border rounded p-2 w-full">
+                            <option value="">Select customer (optional)</option>
+                            {customers.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Invoice ID</label>
+                        <input
+                            type="text"
+                            name="invoiceId"
+                            placeholder="Invoice/Receipt ID (optional)"
+                            className="border rounded p-2 w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Notes</label>
+                        <textarea
+                            name="notes"
+                            placeholder="Additional notes (optional)"
+                            className="border rounded p-2 w-full"
+                            rows={3}
+                        />
+                    </div>
+                </>
             )}
 
-            {/* Warehouse selection */}
-            <select name="warehouse" required className="border rounded p-2 w-full">
-                <option value="">Select warehouse</option>
-                {warehouses.map((w) => (
-                    <option key={w.id} value={w.id}>
-                        {w.name}
-                    </option>
-                ))}
-            </select>
-
-            {/* Submit button */}
             <Button
                 type="submit"
                 className="w-full"
-                disabled={loading}  // Disable while loading
+                disabled={loading}
             >
-                {/* Show different text based on loading state */}
                 {loading
                     ? "Saving..."
                     : `Save ${type === "in" ? "Incoming" : "Outgoing"} Stock`

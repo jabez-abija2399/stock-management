@@ -17,14 +17,13 @@ export async function PUT(req: Request) {
       );
     }
 
-    const { id, categoryId, supplierId, warehouseId, ...data } = result.data;
+    const { id, categoryId, warehouseId, ...data } = result.data;
 
     const product = await prisma.product.update({
       where: { id },
       data: {
         ...data,
         Category: { connect: { id: categoryId } },
-        Supplier: { connect: { id: supplierId } },
         Warehouse: { connect: { id: warehouseId } },
       },
     });

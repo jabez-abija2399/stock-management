@@ -13,11 +13,15 @@ export const columns: ColumnDef<Product>[] = [
     header: "SKU",
   },
   {
-    accessorKey: "price",
-    header: "Price",
+    accessorKey: "description",
+    header: "Description",
   },
   {
-    accessorKey: "quantity",
-    header: "Quantity",
+    accessorKey: "categoryId",
+    header: "Category",
+  },
+  {
+    accessorKey: "warehouseId",
+    header: "Warehouse",
   },
 ]

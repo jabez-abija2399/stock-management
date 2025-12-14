@@ -8,7 +8,6 @@
  * - page: Page number (default: 1)
  * - limit: Items per page (default: 50, max: 100)
  * - categoryId: Filter by category ID (optional)
- * - supplierId: Filter by supplier ID (optional)
  * - warehouseId: Filter by warehouse ID (optional)
  * 
  * Returns: Array of product objects with pagination metadata
@@ -32,15 +31,14 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Get optional filter parameters
+    // Get optional filter parameters
     const categoryId = searchParams.get("categoryId");
-    const supplierId = searchParams.get("supplierId");
     const warehouseId = searchParams.get("warehouseId");
 
     // Build where clause for filtering
     // This object will only contain properties that have values
     const where: any = {};
     if (categoryId) where.categoryId = categoryId;
-    if (supplierId) where.supplierId = supplierId;
     if (warehouseId) where.warehouseId = warehouseId;
 
     // Fetch products from database with pagination and filtering
@@ -53,7 +51,6 @@ export async function GET(req: NextRequest) {
       orderBy: { name: 'asc' },  // Sort A-Z by product name
       include: {
         Category: true,     // Include full category object
-        Supplier: true,     // Include full supplier object
         Warehouse: true,    // Include full warehouse object
       },
     });
