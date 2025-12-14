@@ -1,13 +1,13 @@
 "use client"
-import CustomerForm from "./CustomerForm"
+import WarehouseForm from "./WarehouseForm"
 
-const AddCustomerPage = () => {
+const AddWarehousePage = () => {
     return (
         <div>
-            <h1>Add Customer</h1>
-            <CustomerForm />
+            <h1>Add Warehouse</h1>
+            <WarehouseForm />
         </div>
     )
 }
 
-export default AddCustomerPage
+export default AddWarehousePage
