@@ -563,3 +563,82 @@ Just let me know which feature(s) you'd like to tackle first!
 
 **Built with ❤️ for your Stock Management System**  
 **Next.js 15 | TypeScript | Prisma | Tailwind CSS**
+
+
+
+
+Profile Picture Upload: Allow users to upload avatars instead of just initials. (Requires storage logic like Supabase Storage).
+Password Reset: Add a feature for users to change their own password in the "My Profile" tab.
+Role-Based Access Control (RBAC): Currently, anyone can access any page. You could restrict "Settings" only to SUPER_ADMIN.
+Dark Mode Polish: Ensure all your new charts and forms look perfect in Dark Mode.
+
+
+1. ➕ "Add New User" Button (Team Tab)
+Currently, you can see the team, but you can't add new staff members. Action: Add a button that opens a dialog with the "Register" form (Name, Email, Role, Password) to create new users directly from here.
+
+2. 🗑️ "Delete User" Action
+If a staff member leaves, you need to remove their access. Action: Add a "trash can" icon next to each user in the table to delete them (excluding yourself/Super Admin).
+
+3. 🏢 "Company Settings" Tab
+Apps usually need a place to set global defaults. Action: Add a third tab called "System". Fields:
+
+Currency Symbol: ($ or € or £) - affecting how prices are displayed.
+Low Stock Threshold Default: (e.g., 10) - used if a product has no specific min level.
+Company Name: Used on invoices/reports.
+
+
+
+Option 1: Settings Page (Recommended) ⚙️
+Why: Your sidebar currently has // Settings commented out. You need a place to:
+Manage Users (Create/Delete staff, change roles).
+Update Company Details (Name, Logo - used for reports/invoices).
+Change Password / Profile.
+Difficulty: Medium.
+Option 2: Recent Activity Widget 🕒
+Why: You replaced the "Recent Activity" placeholder on the dashboard with the "Low Stock Alert". You should probably add "Recent Activity" back (as a real list of the last 5-10 transactions) so you can see what's happening at a glance without going to the full transaction page.
+Difficulty: Easy.
+Option 3: Stock Adjustments (Stocktake) 📉
+Why: Currently you can only move stock IN (Purchase) or OUT (Sale).
+Scenario: What if you count items and finding 5 missing (theft/lost)? You shouldn't record a "Sale". You need a "Stock Adjustment" feature to correct levels without financial transactions.
+Difficulty: Medium/Hard.
+
+
+  ADJUSTMENT
+
+
+Phase 1: Stabilization (Fix the Crash) 🚨
+Why: Your code expects TransactionType.ADJUSTMENT to exist, but your database schema currently doesn't have it. We must re-add it before doing anything else.
+
+Re-add ADJUSTMENT to Schema: Update 
+prisma/schema.prisma
+ to include the ADJUSTMENT value again.
+Sync Database: Run npx prisma db push to make sure your Postgres database supports adjustments.
+Update Backup: Update prisma/schema.postgres.future.prisma (or just remember to update the source) so you don't lose it again.
+Phase 2: Missing "Settings" Features ⚙️
+Why: You requested "Delete User" and "Company Settings" in your text file. These are essential for a real admin panel.
+
+Implement Delete User:
+Add a deleteUser server action.
+Add a Trash Icon button in the Team table.
+Add a confirming dialog ("Are you sure?").
+Implement Company Settings Tab:
+Create a 
+Setting
+ model in Prisma (Key/Value pairs) to store "Currency", "CompanyName".
+Add the "System" tab to the Settings page.
+Create a form to save these global values.
+Phase 3: Dashboard Revival 📊
+Why: You replaced the "Recent Activity" list with the Alert widget. You should bring it back so you can see who moved stock recently.
+
+Create RecentActivity Component:
+Fetch the last 5 
+StockTransaction
+ records.
+Display them (e.g., "John added 5 items to Warehouse A").
+Add to Dashboard:
+Place it underneath the Charts or side-by-side with the Low Stock Alert.
+Phase 4: Personalization 🎨
+Why: You mentioned Profile Pictures and Password Reset.
+
+Password Reset: Add a "Change Password" form in the "My Profile" tab.
+Profile Picture: Add an image field to the User model and integrate a file uploader (e.g., using Supabase Storage or Uploadthing).

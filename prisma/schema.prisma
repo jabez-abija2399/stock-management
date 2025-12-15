@@ -146,4 +146,5 @@ enum Role {
 enum TransactionType {
   IN
   OUT
+  ADJUSTMENT
 }
