@@ -9,13 +9,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { StockTransaction, Product, Category } from "@/generated/prisma"
 
 // Define types for included relations
-type TransactionWithRelations = StockTransaction & {
+
+
+// type TransactionWithRelations = StockTransaction & {
+//   Product: Product & { Category: Category };
+// };
+
+interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
   Product: Product & { Category: Category };
-};
+  // Override Decimal fields with serialized number types
+  unitCost: number | null;
+  totalCost: number | null;
+  unitPrice: number | null;
+  totalValue: number | null;
+}
 
 interface ReportsDashboardProps {
-  transactions: TransactionWithRelations[];
+  transactions: SerializedStockTransaction[];
 }
+
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
