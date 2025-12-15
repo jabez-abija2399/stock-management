@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { User as UserIcon, Mail } from "lucide-react"
+import { AddUserDialog } from "./user/add-user-dialog"
 
 interface SettingsDashboardProps {
   currentUser: User | null; // In a real app, you'd fetch the logged-in user
@@ -94,8 +95,11 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
       {activeTab === "team" && (
         <Card>
           <CardHeader>
+            <div>
             <CardTitle>Team Members</CardTitle>
             <CardDescription>View and manage staff access to the system.</CardDescription>
+            </div>
+            <AddUserDialog />
           </CardHeader>
           <CardContent>
             <div className="rounded-md border">
