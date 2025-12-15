@@ -220,21 +220,13 @@ export async function getProductStockLevels(productId: string) {
  * Get low stock items (quantity <= minLevel)
  */
 export async function getLowStockItems(warehouseId?: string) {
-    return await prisma.stock.findMany({
+    // 1. Fetch all items that HAVE a minLevel set
+    const stocks = await prisma.stock.findMany({
         where: {
-            AND: [
-                {
-                    minLevel: {
-                        not: null
-                    }
-                },
-                {
-                    quantity: {
-                        lte: prisma.stock.fields.minLevel
-                    }
-                },
-                warehouseId ? { warehouseId } : {}
-            ]
+            minLevel: {
+                not: null
+            },
+            ...(warehouseId ? { warehouseId } : {})
         },
         include: {
             Product: true,
@@ -244,6 +236,11 @@ export async function getLowStockItems(warehouseId?: string) {
             quantity: 'asc'
         }
     });
+
+    // 2. Filter in memory (Postgres doesn't support col-to-col comparison easily in Prisma)
+    return stocks.filter(stock =>
+        stock.minLevel !== null && stock.quantity <= stock.minLevel
+    );
 }
 
 /**

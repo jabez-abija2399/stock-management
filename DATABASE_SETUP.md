@@ -16,7 +16,7 @@ You need to update your `.env` file to support switching. Open `.env` and add th
 
 # --- LOCAL XAMPP (MySQL) ---
 # Default XAMPP user is 'root' with no password at port 3306
-DATABASE_URL="mysql://root:@localhost:3306/stock_management"
+DATABASE_URL="mysql://root:@localhost/stock_management"
 ```
 
 ## Switching Database Providers

@@ -8,6 +8,7 @@
  * - Recent activity (placeholder)
  */
 
+import { LowStockAlert } from "@/components/dashboard/LowStockAlert";
 import { prisma } from "@/lib/db";
 import { Package, AlertTriangle, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import Link from "next/link";
@@ -162,8 +163,8 @@ export default async function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border/50 bg-card/50 backdrop-blur-sm p-6 shadow-sm flex items-center justify-center text-muted-foreground text-sm">
-          Recent Activity (Coming Soon)
+        <div className="h-full">
+          <LowStockAlert />
         </div>
       </div>
 
