@@ -5,11 +5,12 @@ import { signOut, useSession } from 'next-auth/react';
 import SearchInput from './searchInput';
 import { useState } from 'react';
 
+import { NotificationBell } from './NotificationBell';
+
 interface HeaderBarProps {
     setMobileMenuOpen: (open: boolean) => void;
     mobileMenuOpen: boolean;
 }
-
 
 export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
     const { data: session } = useSession();
@@ -35,10 +36,8 @@ export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
 
                 <SearchInput className="w-72 bg-muted/40 border-border/50 focus:bg-background focus:border-primary/50 transition-all rounded-full px-4" placeholder="Search..."
                     onChange={setSearch} value={search} autofocus={true} />
-                <Button variant="outline" size="icon" className="relative rounded-full border-border/50 hover:bg-muted/50 hover:text-primary transition-colors" >
-                    <Bell className="w-5 h-5" />
-                    <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
-                </Button>
+
+                <NotificationBell />
 
                 <div className="flex items-center gap-3 pl-3 border-l border-border/40">
                     <Button variant="ghost" className="text-sm flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-muted/50 text-foreground font-medium" >

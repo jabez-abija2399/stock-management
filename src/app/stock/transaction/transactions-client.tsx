@@ -7,7 +7,7 @@ import SearchInput from "@/components/searchInput";
 import { StockTransaction, Product, Supplier, Customer, User } from "@/generated/prisma";
 import DropdownFilter from "@/components/DropdownFilter";
 import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, Download } from "lucide-react";
 
 import Link from "next/link";
 
@@ -44,6 +44,34 @@ export default function StockTransactionClient({ transactions, products }: Trans
     }
   );
 
+  const downloadCSV = (data: SerializedStockTransaction[]) => {
+    const headers = ["Date", "Type", "Product", "SKU", "Quantity", "User", "Value", "Notes"];
+    const rows = data.map(t => [
+      new Date(t.date).toLocaleDateString(),
+      t.type,
+      t.Product.name,
+      t.Product.sku,
+      t.quantity,
+      t.User.name,
+      t.type === 'IN' ? t.totalCost || "-" : t.totalValue || "-",
+      `"${(t.notes || "").replace(/"/g, '""')}"` // Escape quotes
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(r => r.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `stock_transactions_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
 
 
   return (
@@ -72,6 +100,10 @@ export default function StockTransactionClient({ transactions, products }: Trans
           selected={stockType}
           onChange={setStockType}
         />
+        <Button variant="outline" onClick={() => downloadCSV(filtered)} className="mt-4 gap-2">
+          <Download className="w-4 h-4" />
+          Export CSV
+        </Button>
       </div>
       <DataTable columns={columns} data={filtered} />
     </div>
