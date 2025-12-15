@@ -13,7 +13,8 @@ import {
     LucideIcon,
     BarChart,
     PieChart,
-    Settings
+    Settings,
+    Scale
 } from "lucide-react"
 import { Button } from "./ui/button"
 import ThemeSwitch from "./themeSwitch"
@@ -30,7 +31,8 @@ const NAV: NavItem[] = [
     { name: "Stock In", href: "/stock/in", icon: Archive },
     { name: "Stock Out", href: "/stock/out", icon: Truck },
     { name: "Stock transaction", href: "/stock/transaction", icon: BarChart },
-    {name: "Stock level", href: "/stock/levels", icon: BarChart },
+    { name: "Stock Level", href: "/stock/levels", icon: BarChart },
+    { name: "Stock Adjustment", href: "/stock/adjustment", icon: Scale },
     { name: "Suppliers", href: "/supplier", icon: Users },
     { name: "Customers", href: "/customers", icon: Users },
     { name: "Purchasers", href: "/purchaser", icon: Users },

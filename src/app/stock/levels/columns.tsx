@@ -3,6 +3,7 @@
 import { Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EditMinLevelDialog } from "./edit-min-level-dialog"
+import { AdjustStockDialog } from "./adjust-stock-dialog"
 import { ColumnDef } from "@tanstack/react-table"
 import { Stock, Product, Warehouse } from "@/generated/prisma"
 
@@ -63,7 +64,12 @@ export const columns: ColumnDef<StockWithRelations>[] = [
     id: "actions",
     cell: ({ row }) => {
       const stock = row.original;
-      return <EditMinLevelDialog   stock={stock} />;
+      return (
+        <div className="flex items-center gap-1">
+          <AdjustStockDialog stock={stock} />
+          <EditMinLevelDialog stock={stock} />
+        </div>
+      );
     },
   },
 ]

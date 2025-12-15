@@ -53,6 +53,15 @@ export interface StockOutData {
     notes?: string;
 }
 
+export interface StockAdjustmentData {
+    productId: string;
+    warehouseId: string;
+    newQuantity: number; // The target quantity found during stocktake
+    userId: string;
+    reason: string;
+    notes?: string;
+}
+
 // ============================================================================
 // MAIN OPERATIONS
 // ============================================================================
@@ -182,6 +191,69 @@ export async function recordStockOut(data: StockOutData) {
     });
 }
 
+/**
+ * Record a STOCK ADJUSTMENT (Stocktake correction)
+ * Atomically calculates the difference and updates stock
+ */
+export async function recordStockAdjustment(data: StockAdjustmentData) {
+    return await prisma.$transaction(async (tx) => {
+        // 1. Get current level
+        const currentStock = await tx.stock.findUnique({
+            where: {
+                productId_warehouseId: {
+                    productId: data.productId,
+                    warehouseId: data.warehouseId,
+                }
+            }
+        });
+
+        const oldQuantity = currentStock?.quantity || 0;
+        const diff = data.newQuantity - oldQuantity;
+
+        if (diff === 0) {
+            return null; // No change needed
+        }
+
+        // 2. Create transaction record (Signed Quantity)
+        // Positive diff = Found stock
+        // Negative diff = Lost stock
+        const transaction = await tx.stockTransaction.create({
+            data: {
+                type: 'ADJUSTMENT' as TransactionType,
+                productId: data.productId,
+                quantity: diff, // Store signed value!
+                userId: data.userId,
+                reason: data.reason,
+                notes: data.notes || `Stock correction from ${oldQuantity} to ${data.newQuantity}`,
+            },
+            include: {
+                Product: true,
+                User: true,
+            }
+        });
+
+        // 3. Update stock level (Set absolute value)
+        await tx.stock.upsert({
+            where: {
+                productId_warehouseId: {
+                    productId: data.productId,
+                    warehouseId: data.warehouseId,
+                }
+            },
+            update: {
+                quantity: data.newQuantity
+            },
+            create: {
+                productId: data.productId,
+                warehouseId: data.warehouseId,
+                quantity: data.newQuantity,
+            }
+        });
+
+        return transaction;
+    });
+}
+
 // ============================================================================
 // QUERY HELPERS
 // ============================================================================
@@ -300,7 +372,10 @@ export async function validateStockLevels(productId?: string) {
         });
 
         const calculatedQuantity = transactions.reduce((sum, t) => {
-            return sum + (t.type === 'IN' ? t.quantity : -t.quantity);
+            if (t.type === 'IN') return sum + t.quantity;
+            if (t.type === 'OUT') return sum - t.quantity;
+            if (t.type === 'ADJUSTMENT') return sum + t.quantity; // Adjustment stores signed delta
+            return sum;
         }, 0);
 
         if (stock.quantity !== calculatedQuantity) {
@@ -331,8 +406,12 @@ export async function recalculateStockLevel(productId: string, warehouseId: stri
         });
 
         // Calculate correct quantity
+        // Calculate correct quantity
         const correctQuantity = transactions.reduce((sum, t) => {
-            return sum + (t.type === 'IN' ? t.quantity : -t.quantity);
+            if (t.type === 'IN') return sum + t.quantity;
+            if (t.type === 'OUT') return sum - t.quantity;
+            if (t.type === 'ADJUSTMENT') return sum + t.quantity;
+            return sum;
         }, 0);
 
         // Update stock record
