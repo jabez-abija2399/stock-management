@@ -1,17 +1,32 @@
 import { prisma } from "@/lib/db"
 import SettingsDashboard from "./settings-dashboard"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { redirect } from "next/navigation"
 
 export const revalidate = 0; // Always fresh data for settings
 
 export default async function SettingsPage() {
-  // 1. Fetch all users
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user?.email) {
+    redirect("/auth/login");
+  }
+
+  // 1. Fetch current user
+  const currentUser = await prisma.user.findUnique({
+    where: { email: session.user.email }
+  });
+
+  // 2. Fetch all users
   const users = await prisma.user.findMany({
     orderBy: { createdAt: 'desc' }
   });
 
-  // 2. Determine "current user" 
-  // (Since we don't have full auth session logic yet, we'll pick the first Admin or the first user)
-  const currentUser = users.find(u => u.role === 'SUPER_ADMIN') || users[0] || null;
+  // Fallback if current user in DB is missing but session exists (rare edge case)
+  if (!currentUser) {
+    return <div>User record not found.</div>
+  }
 
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
