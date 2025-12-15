@@ -12,15 +12,20 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 
-interface StockTransactionWithRelations extends StockTransaction {
+interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
   Product: Product;
   Supplier: Supplier | null;
   Customer: Customer | null;
   User: User;
+  // Override Decimal fields with serialized number types
+  unitCost: number | null;
+  totalCost: number | null;
+  unitPrice: number | null;
+  totalValue: number | null;
 }
 
 interface TransactionsClientProps {
-  transactions: StockTransactionWithRelations[];
+  transactions: SerializedStockTransaction[];
   products: Product[];
 }
 

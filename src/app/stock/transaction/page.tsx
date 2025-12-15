@@ -39,9 +39,18 @@ export default async function TransactionsPage() {
     }),
   ]);
 
+  // Serialize Decimal fields to numbers for Client Component
+  const serializedTransactions = transactions.map(t => ({
+    ...t,
+    unitCost: t.unitCost ? Number(t.unitCost) : null,
+    totalCost: t.totalCost ? Number(t.totalCost) : null,
+    unitPrice: t.unitPrice ? Number(t.unitPrice) : null,
+    totalValue: t.totalValue ? Number(t.totalValue) : null,
+  }));
+
   return (
     <StockTransactionClient
-      transactions={transactions}
+      transactions={serializedTransactions}
       products={products}
     />
   );

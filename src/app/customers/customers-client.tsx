@@ -36,7 +36,7 @@ export default function CustomersClient({ customers }: CustomersClientProps) {
     <div className="flex flex-col gap-4">
       <div className="flex  items-center w-full justify-between">
         <h1 className="text-3xl font-bold">Customers</h1>
-        <Button size="icon"
+        <Button size="icon" asChild
           className="flex items-center gap-2 justify-center w-[150px] ">
           <Link href="/customers/add" className="flex items-center gap-2 justify-center w-[150px] ">
             <PlusIcon className="w-4 h-4" />

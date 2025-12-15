@@ -4,14 +4,19 @@ import { ColumnDef } from "@tanstack/react-table"
 import { StockTransaction, Product, Supplier, Customer, User } from "@/generated/prisma"
 import { format } from "date-fns"
 
-interface StockTransactionWithRelations extends StockTransaction {
+interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
   Product: Product;
   Supplier: Supplier | null;
   Customer: Customer | null;
   User: User;
+  // Override Decimal fields with serialized number types
+  unitCost: number | null;
+  totalCost: number | null;
+  unitPrice: number | null;
+  totalValue: number | null;
 }
 
-export const columns: ColumnDef<StockTransactionWithRelations>[] = [
+export const columns: ColumnDef<SerializedStockTransaction>[] = [
   {
     accessorKey: "date",
     header: "Date",
