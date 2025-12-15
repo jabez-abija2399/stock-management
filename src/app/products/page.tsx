@@ -30,6 +30,7 @@ export default async function ProductsPage() {
       include: {
         Category: true,
         Warehouse: true,
+        Stock: true,
       },
     }),
     prisma.category.findMany({

@@ -1,9 +1,16 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { Product } from "@/generated/prisma"
+import { Product, Category, Warehouse, Stock } from "@/generated/prisma"
 
-export const columns: ColumnDef<Product>[] = [
+// Define the product type with relations
+interface ProductWithRelations extends Product {
+  Category: Category;
+  Warehouse: Warehouse;
+  Stock: Stock[];
+}
+
+export const columns: ColumnDef<ProductWithRelations>[] = [
   {
     accessorKey: "name",
     header: "Name",
@@ -13,15 +20,59 @@ export const columns: ColumnDef<Product>[] = [
     header: "SKU",
   },
   {
-    accessorKey: "description",
-    header: "Description",
-  },
-  {
-    accessorKey: "categoryId",
+    accessorKey: "Category.name",
     header: "Category",
+    cell: ({ row }) => row.original.Category.name,
   },
   {
-    accessorKey: "warehouseId",
+    accessorKey: "Warehouse.name",
     header: "Warehouse",
+    cell: ({ row }) => row.original.Warehouse.name,
+  },
+  {
+    id: "stock",
+    header: "Stock Level",
+    cell: ({ row }) => {
+      // Get stock for this product's warehouse
+      const stock = row.original.Stock.find(
+        s => s.warehouseId === row.original.warehouseId
+      );
+      const quantity = stock?.quantity ?? 0;
+      
+      return (
+        <span className="font-medium">
+          {quantity}
+        </span>
+      );
+    },
+  },
+  {
+    id: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const stock = row.original.Stock.find(
+        s => s.warehouseId === row.original.warehouseId
+      );
+      const quantity = stock?.quantity ?? 0;
+      const minLevel = stock?.minLevel ?? 10;
+      
+      // Determine status color
+      let statusColor = "bg-green-100 text-green-800";
+      let statusText = "Good";
+      
+      if (quantity === 0) {
+        statusColor = "bg-red-100 text-red-800";
+        statusText = "Out of Stock";
+      } else if (quantity <= minLevel) {
+        statusColor = "bg-yellow-100 text-yellow-800";
+        statusText = "Low Stock";
+      }
+      
+      return (
+        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${statusColor}`}>
+          {statusText}
+        </span>
+      );
+    },
   },
 ]

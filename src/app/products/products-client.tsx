@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
-import { Category, Product, Warehouse } from "@/generated/prisma";
+import { Category, Product, Warehouse,Stock } from "@/generated/prisma";
 import DropdownFilter from "@/components/DropdownFilter";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
@@ -15,6 +15,7 @@ import Link from "next/link";
 interface ProductWithRelations extends Product {
   Category: Category;
   Warehouse: Warehouse;
+  Stock: Stock[];
 }
 
 interface ProductsClientProps {

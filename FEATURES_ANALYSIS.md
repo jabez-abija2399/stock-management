@@ -204,7 +204,7 @@
 **Business Impact:** High
 
 ---
-
+ 1 
 #### **5. Customer Relationship Management (CRM)**
 - 👥 **Customer Profiles**
   - Purchase history
