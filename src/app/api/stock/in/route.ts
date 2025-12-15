@@ -5,6 +5,9 @@
  * Authentication: Required
  * Required Role: STAFF or higher
  * 
+ * Uses stock-operations helper to atomically update both
+ * StockTransaction (audit trail) and Stock (current levels)
+ * 
  * Request Body:
  * {
  *   productId: string,
@@ -25,6 +28,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/roles";
+import { recordStockIn } from "@/lib/stock-operations";
 
 const stockInSchema = z.object({
     productId: z.string().min(1, "Product is required"),
@@ -74,30 +78,59 @@ export async function POST(req: Request) {
 
         const { productId, quantity, unitCost, supplierId, purchaserId, batchNumber, expiryDate, condition, notes } = validation.data;
 
-        const totalCost = quantity * unitCost;
-
-        // Create stock in record
-        const stockIn = await prisma.stockTransaction.create({
-            data: {
-                type: "IN",
-                productId,
-                quantity,
-                unitCost,
-                totalCost,
-                supplierId: supplierId || undefined,
-                purchaserId: purchaserId || undefined,
-                userId: session.user.id,
-                batchNumber: batchNumber || undefined,
-                expiryDate: expiryDate ? new Date(expiryDate) : undefined,
-                condition: condition || undefined,
-                notes: notes || undefined,
-            },
+        // Get product to retrieve warehouseId
+        const product = await prisma.product.findUnique({
+            where: { id: productId },
+            select: { warehouseId: true }
         });
 
-        return NextResponse.json(stockIn);
+        if (!product) {
+            return NextResponse.json(
+                { error: "Product not found" },
+                { status: 404 }
+            );
+        }
+
+        const totalCost = quantity * unitCost;
+
+        // Use stock-operations helper to atomically update both
+        // StockTransaction and Stock tables
+        const stockIn = await recordStockIn({
+            productId,
+            warehouseId: product.warehouseId,
+            quantity,
+            userId: session.user.id,
+            supplierId: supplierId || undefined,
+            purchaserId: purchaserId || undefined,
+            unitCost,
+            totalCost,
+            condition: condition || undefined,
+            batchNumber: batchNumber || undefined,
+            expiryDate: expiryDate ? new Date(expiryDate) : undefined,
+            notes: notes || undefined,
+        });
+
+        return NextResponse.json({
+            success: true,
+            message: "Stock recorded successfully",
+            transaction: {
+                id: stockIn.id,
+                type: stockIn.type,
+                quantity: stockIn.quantity,
+                product: stockIn.Product.name,
+                supplier: stockIn.Supplier?.name,
+                date: stockIn.date,
+            }
+        });
 
     } catch (error) {
         console.error("Stock In Error:", error);
-        return new NextResponse("Internal Server Error", { status: 500 });
+        return NextResponse.json(
+            {
+                success: false,
+                error: error instanceof Error ? error.message : "Internal Server Error"
+            },
+            { status: 500 }
+        );
     }
 }

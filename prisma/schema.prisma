@@ -20,6 +20,7 @@ model Warehouse {
   name     String
   location String?
   Product  Product[]
+  Stock    Stock[]
 }
 
 model Supplier {
@@ -56,7 +57,7 @@ model User {
   password         String
   role             Role               @default(STAFF)
   createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  updatedAt        DateTime
   StockTransaction StockTransaction[]
 }
 
@@ -70,6 +71,28 @@ model Product {
   Category         Category           @relation(fields: [categoryId], references: [id])
   Warehouse        Warehouse          @relation(fields: [warehouseId], references: [id])
   StockTransaction StockTransaction[]
+  Stock            Stock[]
+}
+
+model Stock {
+  id               String             @id @default(cuid())
+  productId        String
+  warehouseId      String             // Track stock per warehouse
+  quantity         Int                @default(0) // Current stock level
+  minLevel         Int?               // Minimum stock level (reorder point)
+  maxLevel         Int?               // Maximum stock level
+  lastUpdated      DateTime           @default(now()) @updatedAt
+  createdAt        DateTime           @default(now())
+  
+  // Relations
+  Product          Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  Warehouse        Warehouse          @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  
+  // Ensure one stock record per product per warehouse
+  @@unique([productId, warehouseId])
+  @@index([productId])
+  @@index([warehouseId])
+  @@index([quantity]) // For low stock queries
 }
 
 model StockTransaction {
@@ -124,3 +147,4 @@ enum TransactionType {
   IN
   OUT
 }
+ 

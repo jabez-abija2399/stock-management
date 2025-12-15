@@ -5,6 +5,10 @@
  * Authentication: Required
  * Required Role: STAFF or higher
  * 
+ * Uses stock-operations helper to atomically update both
+ * StockTransaction (audit trail) and Stock (current levels)
+ * Prevents overselling by validating available stock
+ * 
  * Request Body:
  * {
  *   productId: string,
@@ -23,6 +27,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/roles";
+import { recordStockOut } from "@/lib/stock-operations";
 
 const stockOutSchema = z.object({
     productId: z.string().min(1, "Product is required"),
@@ -67,28 +72,70 @@ export async function POST(req: Request) {
 
         const { productId, quantity, reason, unitPrice, customerId, invoiceId, notes } = validation.data;
 
-        const totalValue = quantity * unitPrice;
-
-        // Create stock out record
-        const stockOut = await prisma.stockTransaction.create({
-            data: {
-                type: "OUT",
-                productId,
-                quantity,
-                reason,
-                unitPrice,
-                totalValue,
-                customerId: customerId || undefined,
-                invoiceId: invoiceId || undefined,
-                userId: session.user.id,
-                notes: notes || undefined,
-            },
+        // Get product to retrieve warehouseId
+        const product = await prisma.product.findUnique({
+            where: { id: productId },
+            select: { warehouseId: true }
         });
 
-        return NextResponse.json(stockOut);
+        if (!product) {
+            return NextResponse.json(
+                { error: "Product not found" },
+                { status: 404 }
+            );
+        }
+
+        const totalValue = quantity * unitPrice;
+
+        // Use stock-operations helper to atomically update both
+        // StockTransaction and Stock tables
+        // This will throw error if insufficient stock
+        const stockOut = await recordStockOut({
+            productId,
+            warehouseId: product.warehouseId,
+            quantity,
+            userId: session.user.id,
+            customerId: customerId || undefined,
+            invoiceId: invoiceId || undefined,
+            reason,
+            unitPrice,
+            totalValue,
+            notes: notes || undefined,
+        });
+
+        return NextResponse.json({
+            success: true,
+            message: "Stock recorded successfully",
+            transaction: {
+                id: stockOut.id,
+                type: stockOut.type,
+                quantity: stockOut.quantity,
+                product: stockOut.Product.name,
+                customer: stockOut.Customer?.name,
+                date: stockOut.date,
+            }
+        });
 
     } catch (error: any) {
         console.error("Stock Out Error:", error);
-        return new NextResponse("Internal Server Error", { status: 500 });
+
+        // Handle insufficient stock error
+        if (error instanceof Error && error.message.includes('Insufficient stock')) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: error.message
+                },
+                { status: 400 }
+            );
+        }
+
+        return NextResponse.json(
+            {
+                success: false,
+                error: error instanceof Error ? error.message : "Internal Server Error"
+            },
+            { status: 500 }
+        );
     }
 }
