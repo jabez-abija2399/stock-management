@@ -27,12 +27,15 @@ const NAV: NavItem[] = [
     { name: "Products", href: "/products", icon: Box },
     { name: "Stock In", href: "/stock/in", icon: Archive },
     { name: "Stock Out", href: "/stock/out", icon: Truck },
+    { name: "Stock transaction", href: "/stock/transaction", icon: BarChart },
+    {name: "Stock level", href: "/stock/level", icon: BarChart },
     { name: "Suppliers", href: "/supplier", icon: Users },
     { name: "Customers", href: "/customers", icon: Users },
     { name: "Purchasers", href: "/purchaser", icon: Users },
-    { name: "Warehouses", href: "/warehouse", icon: Users },
-    { name: "Stock transaction", href: "/stock/transaction", icon: Truck },
+    { name: "Warehouses", href: "/warehouse", icon: Box },
+    { name: "Categories", href: "/category", icon: Box },
     { name: "Reports", href: "/reports", icon: BarChart },
+
 
 
     // { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
