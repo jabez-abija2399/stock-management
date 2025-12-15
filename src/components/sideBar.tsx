@@ -31,9 +31,10 @@ const NAV: NavItem[] = [
     { name: "Customers", href: "/customers", icon: Users },
     { name: "Purchasers", href: "/purchaser", icon: Users },
     { name: "Warehouses", href: "/warehouse", icon: Users },
+    { name: "Stock transaction", href: "/stock/transaction", icon: Truck },
     { name: "Reports", href: "/reports", icon: BarChart },
 
-    
+
     // { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
 
 ]

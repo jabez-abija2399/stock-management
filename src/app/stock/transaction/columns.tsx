@@ -1,0 +1,93 @@
+"use client"
+
+import { ColumnDef } from "@tanstack/react-table"
+import { StockTransaction, Product, Supplier, Customer, User } from "@/generated/prisma"
+import { format } from "date-fns"
+
+interface StockTransactionWithRelations extends StockTransaction {
+  Product: Product;
+  Supplier: Supplier | null;
+  Customer: Customer | null;
+  User: User;
+}
+
+export const columns: ColumnDef<StockTransactionWithRelations>[] = [
+  {
+    accessorKey: "date",
+    header: "Date",
+    cell: ({ row }) => {
+      return format(new Date(row.original.date), "MMM dd, yyyy HH:mm")
+    }
+  },
+  {
+    accessorKey: "Product.name",
+    header: "Product",
+    cell: ({ row }) => row.original.Product.name
+  },
+  // {
+  //   accessorKey: "Product.sku",
+  //   header: "SKU",
+  //   cell: ({ row }) => row.original.Product.sku
+  // },
+  {
+    accessorKey: "type",
+    header: "Type",
+    cell: ({ row }) => {
+      const type = row.original.type
+      return (
+        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${type === "IN" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+          }`}>
+          {type}
+        </span>
+      )
+    }
+  },
+  {
+    accessorKey: "quantity",
+    header: "Quantity",
+    cell: ({ row }) => {
+      const type = row.original.type
+      const quantity = row.original.quantity
+      return (
+        <span className={type === "IN" ? "text-green-600" : "text-red-600"}>
+          {type === "IN" ? "+" : "-"}{quantity}
+        </span>
+      )
+    }
+  },
+  {
+    accessorKey: "totalCost",
+    header: "Amount",
+    cell: ({ row }) => {
+      const totalCost = row.original.totalCost
+      const totalValue = row.original.totalValue
+      const amount = totalCost || totalValue
+
+      if (!amount) return "-"
+
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+      }).format(Number(amount))
+    }
+  },
+  {
+    accessorKey: "Supplier",
+    header: "Supplier/Customer",
+    cell: ({ row }) => {
+      const supplier = row.original.Supplier
+      const customer = row.original.Customer
+      return supplier?.name || customer?.name || "-"
+    }
+  },
+  // {
+  //   accessorKey: "User.name",
+  //   header: "Processed By",
+  //   cell: ({ row }) => row.original.User.name
+  // },
+  // {
+  //   accessorKey: "notes",
+  //   header: "Notes",
+  //   cell: ({ row }) => row.original.notes || "-"
+  // },
+]
