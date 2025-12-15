@@ -154,4 +154,4 @@ enum UserStatus {
   ACTIVE
   INACTIVE
   PENDING
-} 
+}

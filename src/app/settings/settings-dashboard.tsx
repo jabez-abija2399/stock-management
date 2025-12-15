@@ -6,7 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { User as UserIcon, Mail } from "lucide-react"
+import {
+  User as UserIcon,
+  Mail,
+  MoreHorizontal
+} from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { AddUserDialog } from "./user/add-user-dialog"
 
 interface SettingsDashboardProps {
@@ -15,7 +25,18 @@ interface SettingsDashboardProps {
 }
 
 export default function SettingsDashboard({ currentUser, allUsers }: SettingsDashboardProps) {
-  const [activeTab, setActiveTab] = useState<"profile" | "team">("profile")
+  const [activeTab, setActiveTab] = useState<"profile" | "team" | "system">("profile")
+
+  const handleStatusChange = (userId: string, status: string) => {
+    console.log("Changing status for user", userId, "to", status)
+    // Implement actual update logic here
+  }
+
+  const systemSettings = [
+    { key: "App Version", value: "1.0.0" },
+    { key: "Maintenance Mode", value: "Off" },
+    { key: "Support Email", value: "support@example.com" },
+  ]
 
   return (
     <div className="space-y-6">
@@ -25,30 +46,41 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
         <p className="text-muted-foreground">Manage your account preferences and team members.</p>
       </div>
 
-            {/* Custom Tabs Navigation */}
+      {/* Custom Tabs Navigation */}
       <div className="flex space-x-1 rounded-lg bg-muted p-1 w-fit">
         <button
           onClick={() => setActiveTab("profile")}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-            activeTab === "profile" 
-            ? "bg-background text-foreground shadow-sm" 
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === "profile"
+            ? "bg-background text-foreground shadow-sm"
             : "text-muted-foreground hover:text-foreground"
-          }`}
+            }`}
         >
           My Profile
         </button>
-        
+
         {/* Only SUPER_ADMIN can see Team tab */}
         {currentUser?.role === 'SUPER_ADMIN' && (
           <button
             onClick={() => setActiveTab("team")}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-              activeTab === "team" 
-              ? "bg-background text-foreground shadow-sm" 
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === "team"
+              ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
-            }`}
+              }`}
           >
             Team Management
+          </button>
+        )}
+
+        {/* Only SUPER_ADMIN can see System tab */}
+        {currentUser?.role === 'SUPER_ADMIN' && (
+          <button
+            onClick={() => setActiveTab("system")}
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === "system"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+              }`}
+          >
+            System
           </button>
         )}
       </div>
@@ -75,21 +107,21 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <div className="relative">
-                    <UserIcon className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input id="name" defaultValue={currentUser?.name || ""} className="pl-9" />
+                  <UserIcon className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input id="name" defaultValue={currentUser?.name || ""} className="pl-9" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
-                    <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input id="email" defaultValue={currentUser?.email || ""} className="pl-9" disabled />
+                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input id="email" defaultValue={currentUser?.email || ""} className="pl-9" disabled />
                 </div>
               </div>
             </div>
-            
+
             <div className="flex justify-end mt-4">
-                <Button>Save Changes</Button>
+              <Button>Save Changes</Button>
             </div>
           </CardContent>
         </Card>
@@ -100,8 +132,8 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
         <Card>
           <CardHeader>
             <div>
-            <CardTitle>Team Members</CardTitle>
-            <CardDescription>View and manage staff access to the system.</CardDescription>
+              <CardTitle>Team Members</CardTitle>
+              <CardDescription>View and manage staff access to the system.</CardDescription>
             </div>
             <AddUserDialog />
           </CardHeader>
@@ -114,6 +146,8 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
                     <th className="p-4 align-middle font-medium text-muted-foreground">Email</th>
                     <th className="p-4 align-middle font-medium text-muted-foreground">Role</th>
                     <th className="p-4 align-middle font-medium text-muted-foreground">Joined</th>
+                    <th className="p-4 align-middle font-medium text-muted-foreground">Status</th>
+                    <th className="p-4 align-middle font-medium text-muted-foreground">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -124,15 +158,42 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
                       <td className="p-4 align-middle">
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold
                             ${user.role === 'SUPER_ADMIN' ? 'bg-purple-100 text-purple-800' :
-                              user.role === 'ADMIN' ? 'bg-blue-100 text-blue-800' :
+                            user.role === 'ADMIN' ? 'bg-blue-100 text-blue-800' :
                               'bg-gray-100 text-gray-800'
-                            }
+                          }
                         `}>
-                            {user.role}
+                          {user.role}
                         </span>
                       </td>
                       <td className="p-4 align-middle text-muted-foreground">
                         {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="p-4 align-middle">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold
+                            ${user.status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                          }
+                        `}>
+                          {user.status}
+                        </span>
+                      </td>
+                      <td className="p-4 align-middle">
+                        {currentUser?.role === 'SUPER_ADMIN' && user.id !== currentUser.id && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'ACTIVE')}>
+                                Activate User
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'INACTIVE')} className="text-red-600">
+                                Deactivate User
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -142,6 +203,37 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
           </CardContent>
         </Card>
       )}
+
+      {/* TAB CONTENT: SYSTEM */}
+      {activeTab === "system" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>System Settings</CardTitle>
+            <CardDescription>Manage system-wide settings here.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-muted/50 transition-colors hover:bg-muted/50 text-left">
+                    <th className="p-4 align-middle font-medium text-muted-foreground">Key</th>
+                    <th className="p-4 align-middle font-medium text-muted-foreground">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {systemSettings.map((setting) => (
+                    <tr key={setting.key} className="border-b transition-colors hover:bg-muted/50">
+                      <td className="p-4 align-middle font-medium">{setting.key}</td>
+                      <td className="p-4 align-middle">{setting.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
     </div>
   )
 }

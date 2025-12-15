@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcrypt"
 import { Role } from "@/generated/prisma"
+import { UserStatus } from "@/generated/prisma" 
 
 // We verify the data type using TypeScript
 export async function createUser(formData: FormData) {
@@ -47,4 +48,18 @@ export async function createUser(formData: FormData) {
     console.error(error);
     return { success: false, error: "Failed to create user" };
   }
+}
+
+
+export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
+    try {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { status: newStatus }
+        });
+        revalidatePath("/settings");
+        return { success: true };
+    } catch (error) {
+        return { success: false, error: "Failed to update status" };
+    }
 }
