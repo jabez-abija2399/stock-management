@@ -12,7 +12,8 @@ import {
     XIcon,
     LucideIcon,
     BarChart,
-    PieChart
+    PieChart,
+    Settings
 } from "lucide-react"
 import { Button } from "./ui/button"
 import ThemeSwitch from "./themeSwitch"
@@ -36,10 +37,7 @@ const NAV: NavItem[] = [
     { name: "Warehouses", href: "/warehouse", icon: Box },
     { name: "Categories", href: "/categories", icon: Box },
     { name: "Reports", href: "/reports", icon: PieChart },
-
-
-
-    // { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
+    { name: "Settings", href: "/settings", icon: Settings }, // TODO: Create settings page
 
 ]
 
