@@ -25,7 +25,7 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
         <p className="text-muted-foreground">Manage your account preferences and team members.</p>
       </div>
 
-      {/* Custom Tabs Navigation */}
+            {/* Custom Tabs Navigation */}
       <div className="flex space-x-1 rounded-lg bg-muted p-1 w-fit">
         <button
           onClick={() => setActiveTab("profile")}
@@ -37,16 +37,20 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
         >
           My Profile
         </button>
-        <button
-          onClick={() => setActiveTab("team")}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-            activeTab === "team" 
-            ? "bg-background text-foreground shadow-sm" 
-            : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Team Management
-        </button>
+        
+        {/* Only SUPER_ADMIN can see Team tab */}
+        {currentUser?.role === 'SUPER_ADMIN' && (
+          <button
+            onClick={() => setActiveTab("team")}
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+              activeTab === "team" 
+              ? "bg-background text-foreground shadow-sm" 
+              : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Team Management
+          </button>
+        )}
       </div>
 
       {/* TAB CONTENT: PROFILE */}
