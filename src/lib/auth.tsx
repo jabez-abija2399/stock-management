@@ -46,14 +46,31 @@ export const authOptions: NextAuthOptions = {
     // //     },
     // // }
     callbacks: {
-        async jwt({ token, user }) {
-            if (user) token.role = user.role;
+        async jwt({ token, user, trigger, session }) {
+            if (user) {
+                token.role = user.role;
+                token.id = user.id;
+            }
+            if (trigger === "update" && session) {
+                return { ...token, ...session }
+            }
             return token;
         },
         async session({ session, token }) {
-            if (session.user) {
-                session.user.role = token.role as string;
-                session.user.id = token.sub as string;
+            if (session.user && token.sub) {
+                session.user.id = token.sub;
+
+                // Fetch latest user data from DB to ensure image/role are fresh
+                const user = await prisma.user.findUnique({
+                    where: { id: token.sub },
+                    select: { image: true, role: true, name: true }
+                });
+
+                if (user) {
+                    session.user.image = user.image;
+                    session.user.role = user.role as string;
+                    session.user.name = user.name;
+                }
             }
             return session;
         },

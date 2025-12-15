@@ -1,6 +1,7 @@
+"use client"
 import { Bell, LogOutIcon, MenuIcon, User, } from 'lucide-react';
 import { Button } from "./ui/button";
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import SearchInput from './searchInput';
 import { useState } from 'react';
 
@@ -11,6 +12,7 @@ interface HeaderBarProps {
 
 
 export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
+    const { data: session } = useSession();
     const [search, setSearch] = useState<string>("");
     return (
         <header className="h-[4.5rem] bg-background/80 backdrop-blur-xl border-b border-border/40 flex items-center justify-between px-6 sticky top-0 z-20">
@@ -40,10 +42,14 @@ export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
 
                 <div className="flex items-center gap-3 pl-3 border-l border-border/40">
                     <Button variant="ghost" className="text-sm flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-muted/50 text-foreground font-medium" >
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center border border-border">
-                            <User className="w-4 h-4 text-primary" />
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center border border-border overflow-hidden">
+                            {session?.user?.image ? (
+                                <img src={session.user.image} alt="User" className="w-full h-full object-cover" />
+                            ) : (
+                                <User className="w-4 h-4 text-primary" />
+                            )}
                         </div>
-                        <span className='hidden sm:inline-block'>Admin</span>
+                        <span className='hidden sm:inline-block'>{session?.user?.name || "User"}</span>
                     </Button>
                     <Button variant="ghost" size="icon" className="rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
                         title="Sign out" onClick={() => signOut({ callbackUrl: "/auth/login" })}>

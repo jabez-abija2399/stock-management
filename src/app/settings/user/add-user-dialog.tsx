@@ -8,8 +8,8 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { 
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select"
 import { Plus } from "lucide-react"
 import { createUser } from "./actions"
@@ -27,23 +27,23 @@ export function AddUserDialog() {
 
     if (result.success) {
       setOpen(false); // Close dialog
-      toast.success("User created successfully"); 
+      toast.success("User created successfully");
     } else {
-      toast.error(result.error); // Simple error handling for now
+      toast.error(result.error || "Failed to create user"); // Simple error handling for now
     }
   }
 
   return (
-   
+
     <Dialog open={open} onOpenChange={setOpen}>
-        
+
       <DialogTrigger asChild>
         <Button className="gap-2">
           <Plus className="h-4 w-4" />
           Add User
         </Button>
       </DialogTrigger>
-       
+
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
           <DialogTitle>Add New Team Member</DialogTitle>
@@ -51,11 +51,11 @@ export function AddUserDialog() {
             Create an account for a new staff member.
           </DialogDescription>
         </DialogHeader>
-        
+
         {/* We use a standard HTML form with the server action */}
         <form action={handleSubmit} className="grid gap-4 py-4
         ">
-          
+
           {/* Name Field */}
           <div className="grid gap-2">
             <Label htmlFor="name">Full Name</Label>
@@ -97,8 +97,8 @@ export function AddUserDialog() {
           </DialogFooter>
         </form>
       </DialogContent>
-      
+
     </Dialog>
-    
+
   )
 }
