@@ -83,7 +83,8 @@ export async function POST(req: Request) {
                 name,
                 email,
                 password: hashedPassword,  // Store ONLY the hashed password
-                role
+                role,
+                updatedAt: new Date(),
             },
         });
 
