@@ -18,25 +18,31 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { AddUserDialog } from "./user/add-user-dialog"
+import { toggleUserStatus } from "./user/actions"
+import { updateSystemSettings } from "./system/actions"
+import { toast } from "react-hot-toast"
 
 interface SettingsDashboardProps {
-  currentUser: User | null; // In a real app, you'd fetch the logged-in user
+  currentUser: User | null;
   allUsers: User[];
+  systemSettings: {
+    currency: string;
+    companyName: string;
+  };
 }
 
-export default function SettingsDashboard({ currentUser, allUsers }: SettingsDashboardProps) {
+export default function SettingsDashboard({ currentUser, allUsers, systemSettings }: SettingsDashboardProps) {
   const [activeTab, setActiveTab] = useState<"profile" | "team" | "system">("profile")
 
-  const handleStatusChange = (userId: string, status: string) => {
-    console.log("Changing status for user", userId, "to", status)
-    // Implement actual update logic here
+  async function handleStatusChange(userId: string, newStatus: string) {
+    // Cast string to enum if necessary, or change action to accept string
+    const result = await toggleUserStatus(userId, newStatus as any);
+    if (result.success) {
+      toast.success(`User status updated to ${newStatus}`);
+    } else {
+      toast.error("Failed to update status");
+    }
   }
-
-  const systemSettings = [
-    { key: "App Version", value: "1.0.0" },
-    { key: "Maintenance Mode", value: "Off" },
-    { key: "Support Email", value: "support@example.com" },
-  ]
 
   return (
     <div className="space-y-6">
@@ -208,28 +214,28 @@ export default function SettingsDashboard({ currentUser, allUsers }: SettingsDas
       {activeTab === "system" && (
         <Card>
           <CardHeader>
-            <CardTitle>System Settings</CardTitle>
-            <CardDescription>Manage system-wide settings here.</CardDescription>
+            <CardTitle>Global Configuration</CardTitle>
+            <CardDescription>System-wide settings affecting all users.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/50 transition-colors hover:bg-muted/50 text-left">
-                    <th className="p-4 align-middle font-medium text-muted-foreground">Key</th>
-                    <th className="p-4 align-middle font-medium text-muted-foreground">Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {systemSettings.map((setting) => (
-                    <tr key={setting.key} className="border-b transition-colors hover:bg-muted/50">
-                      <td className="p-4 align-middle font-medium">{setting.key}</td>
-                      <td className="p-4 align-middle">{setting.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <form action={async (formData) => {
+              const result = await updateSystemSettings(formData);
+              if (result.success) {
+                toast.success("System settings updated");
+              } else {
+                toast.error(result.error || "Failed to update settings");
+              }
+            }} className="space-y-4 max-w-md">
+              <div className="space-y-2">
+                <Label>Currency Symbol</Label>
+                <Input name="currency" placeholder="$" defaultValue={systemSettings.currency} />
+              </div>
+              <div className="space-y-2">
+                <Label>Company Name</Label>
+                <Input name="companyName" placeholder="My Company Ltd" defaultValue={systemSettings.companyName} />
+              </div>
+              <Button type="submit">Save System Settings</Button>
+            </form>
           </CardContent>
         </Card>
       )}
