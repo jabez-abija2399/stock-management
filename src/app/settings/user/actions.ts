@@ -63,3 +63,49 @@ export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
         return { success: false, error: "Failed to update status" };
     }
 }
+
+export async function updatePassword(formData: FormData) {
+  const currentPassword = formData.get("currentPassword") as string;
+  const newPassword = formData.get("newPassword") as string;
+  const confirmPassword = formData.get("confirmPassword") as string;
+  const userId = formData.get("userId") as string;
+  if (!currentPassword || !newPassword || !confirmPassword || !userId) {
+    return { success: false, error: "All fields are required" };
+  }
+  if (newPassword !== confirmPassword) {
+    return { success: false, error: "New passwords do not match" };
+  }
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return { success: false, error: "User not found" };
+    const passwordMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!passwordMatch) {
+      return { success: false, error: "Incorrect current password" };
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Password update error:", error);
+    return { success: false, error: "Failed to update password" };
+  }
+}
+
+// Existing imports...
+
+export async function updateProfileImage(userId: string, imageUrl: string) {
+    try {
+        await prisma.user.update({
+            where: { id: userId },
+            data: { image: imageUrl }
+        });
+        revalidatePath("/settings"); // Refresh the page to show new image
+        return { success: true };
+    } catch (error) {
+        console.error("Profile image update error:", error);
+        return { success: false, error: "Failed to update profile image" };
+    }
+}

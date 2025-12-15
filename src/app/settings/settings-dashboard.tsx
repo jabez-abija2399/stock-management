@@ -21,6 +21,11 @@ import { AddUserDialog } from "./user/add-user-dialog"
 import { toggleUserStatus } from "./user/actions"
 import { updateSystemSettings } from "./system/actions"
 import { toast } from "react-hot-toast"
+import { updatePassword } from "./user/actions"
+import { useRef } from "react"
+import { supabase } from "@/lib/supabase" // You must create this file first
+import { updateProfileImage } from "./user/actions"
+import { Loader2 } from "lucide-react" // For loading state
 
 interface SettingsDashboardProps {
   currentUser: User | null;
@@ -30,6 +35,8 @@ interface SettingsDashboardProps {
     companyName: string;
   };
 }
+
+
 
 export default function SettingsDashboard({ currentUser, allUsers, systemSettings }: SettingsDashboardProps) {
   const [activeTab, setActiveTab] = useState<"profile" | "team" | "system">("profile")
@@ -41,6 +48,56 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
       toast.success(`User status updated to ${newStatus}`);
     } else {
       toast.error("Failed to update status");
+    }
+  }
+
+  // Add state for uploading
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files || event.target.files.length === 0) {
+      return
+    }
+    const file = event.target.files[0]
+    setUploading(true)
+
+    try {
+      const fileExt = file.name.split('.').pop()
+      const fileName = `${currentUser?.id}-${Math.random()}.${fileExt}`
+      const filePath = `${fileName}`
+
+      // 1. Upload to Supabase
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file)
+
+      if (uploadError) {
+        throw uploadError
+      }
+
+      // 2. Get Public URL
+      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath)
+      const publicUrl = data.publicUrl;
+      console.log("publicUrl", publicUrl)
+      if (!currentUser) {
+        toast.error("User not found");
+        return;
+      }
+
+      // 3. Save to DB
+      const result = await updateProfileImage(currentUser.id, publicUrl);
+
+      if (result.success) {
+        toast.success("Profile picture updated!");
+      } else {
+        toast.error(result.error || "Failed to update profile image");
+      }
+
+    } catch (error: any) {
+      toast.error(error.message || "Error uploading image")
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -99,13 +156,46 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
             <CardDescription>Update your personal details here.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+
+            {/* Replace lines 97-100 (approximately) with this: */}
             <div className="flex items-center space-x-4 mb-6">
-              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl font-bold">
-                {currentUser?.name?.[0] || "U"}
+              <div className="relative group">
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                  accept="image/*"
+                />
+
+                <div
+                  onClick={() => !uploading && fileInputRef.current?.click()}
+                  className={`h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold overflow-hidden cursor-pointer ring-2 ring-transparent group-hover:ring-primary transition-all ${uploading ? 'opacity-50' : ''}`}
+                >
+                  {currentUser?.image ? (
+                    <img src={currentUser.image} alt="Avatar" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="h-full w-full bg-primary/10 flex items-center justify-center text-primary">
+                      {currentUser?.name?.[0] || "U"}
+                    </div>
+                  )}
+                </div>
+
+                {uploading && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  </div>
+                )}
+
+                <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  <UserIcon className="h-3 w-3" />
+                </div>
               </div>
+
               <div>
                 <h3 className="text-lg font-medium">{currentUser?.name || "User"}</h3>
                 <p className="text-sm text-muted-foreground">{currentUser?.role || "STAFF"}</p>
+                <p className="text-xs text-muted-foreground mt-1">Click avatar to upload</p>
               </div>
             </div>
 
@@ -129,6 +219,42 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
             <div className="flex justify-end mt-4">
               <Button>Save Changes</Button>
             </div>
+          </CardContent>
+          <CardHeader>
+            <CardTitle>Security</CardTitle>
+            <CardDescription>Update your password to keep your account secure.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={async (formData) => {
+              // We append the ID here since it's not in a visible field
+              formData.append("userId", currentUser?.id || "");
+
+              const res = await updatePassword(formData);
+              if (res.success) {
+                toast.success("Password updated successfully");
+                // Optional: Reset form fields here
+              } else {
+                toast.error(res.error || "Failed to update password");
+              }
+            }} className="space-y-4 max-w-md">
+
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">Current Password</Label>
+                <Input id="currentPassword" name="currentPassword" type="password" required />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">New Password</Label>
+                <Input id="newPassword" name="newPassword" type="password" required />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Input id="confirmPassword" name="confirmPassword" type="password" required />
+              </div>
+
+              <Button type="submit">Change Password</Button>
+            </form>
           </CardContent>
         </Card>
       )}
