@@ -54,7 +54,7 @@ export default function SideBar({ setMobileMenuOpen, mobileMenuOpen }: SideBarPr
     return (
         <>
             {/* // Desktop Sidebar hidden on mobile */}
-            <aside className="hidden md:flex md:w-64 flex-col border-r border-border/40 bg-background/95 backdrop-blur-xl h-screen sticky top-0 shadow-lg relative overflow-hidden">
+            <aside className="hidden md:flex md:w-64 flex-col border-r border-border/40 bg-background/95 backdrop-blur-xl h-screen sticky top-0 shadow-lg relative overflow">
                 {/* Decorative gradient blob */}
                 <div className="absolute top-0 left-0 w-full h-32 bg-primary/10 blur-3xl pointer-events-none" />
 
@@ -69,7 +69,7 @@ export default function SideBar({ setMobileMenuOpen, mobileMenuOpen }: SideBarPr
                     </Link>
                 </div>
 
-                <nav className="p-4 space-y-1.5 flex-1 relative z-10" aria-label="Main navigation">
+                <nav className="p-4 space-y-1.5 flex-1 relative z-10 overflow-y-auto" aria-label="Main navigation">
                     {NAV.map((item) => {
                         const Active = pathname === item.href
                         const Icon = item.icon
