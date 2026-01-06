@@ -2,7 +2,8 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Stock, Product, Warehouse } from "@/generated/prisma"
-import { AdjustStockDialog } from "../levels/adjust-stock-dialog"
+// import { AdjustStockDialog } from "../levels/adjust-stock-dialog"
+import { AdjustStockDialog } from "@/components/stock/AdjustStockDialog";
 
 // Reuse types or redefine, redefinition is safer for independence
 export type StockWithRelations = Stock & {
@@ -31,11 +32,14 @@ export const columns: ColumnDef<StockWithRelations>[] = [
         },
     },
     {
-        id: "actions",
-        header: "Action",
-        cell: ({ row }) => {
-            const stock = row.original;
-            return <AdjustStockDialog stock={stock} />;
-        },
-    },
+    id: "actions",
+    header: "Actions",
+    cell: ({ row }) => (
+        <AdjustStockDialog 
+            stockId={row.original.id} 
+            currentQty={row.original.quantity} 
+            productName={row.original.Product.name} 
+        />
+    )
+}
 ]

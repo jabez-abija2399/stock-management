@@ -68,6 +68,7 @@ model Product {
   name             String
   sku              String             @unique
   description      String?
+  image            String?            // URL to product image
   categoryId       String
   warehouseId      String
   Category         Category           @relation(fields: [categoryId], references: [id])
