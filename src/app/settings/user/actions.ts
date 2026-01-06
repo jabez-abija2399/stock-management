@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcrypt"
 import { Role } from "@/generated/prisma"
-import { UserStatus } from "@/generated/prisma" 
+import { UserStatus } from "@/generated/prisma"
 
 // We verify the data type using TypeScript
 export async function createUser(formData: FormData) {
@@ -52,16 +52,29 @@ export async function createUser(formData: FormData) {
 
 
 export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
-    try {
-        await prisma.user.update({
-            where: { id: userId },
-            data: { status: newStatus }
-        });
-        revalidatePath("/settings");
-        return { success: true };
-    } catch (error) {
-        return { success: false, error: "Failed to update status" };
-    }
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { status: newStatus }
+    });
+    revalidatePath("/settings");
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: "Failed to update status" };
+  }
+}
+
+export async function updateUserRole(userId: string, newRole: Role) {
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { role: newRole }
+    });
+    revalidatePath("/settings");
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: "Failed to update role" };
+  }
 }
 
 export async function updatePassword(formData: FormData) {
@@ -97,15 +110,15 @@ export async function updatePassword(formData: FormData) {
 // Existing imports...
 
 export async function updateProfileImage(userId: string, imageUrl: string) {
-    try {
-        await prisma.user.update({
-            where: { id: userId },
-            data: { image: imageUrl }
-        });
-        revalidatePath("/settings"); // Refresh the page to show new image
-        return { success: true };
-    } catch (error) {
-        console.error("Profile image update error:", error);
-        return { success: false, error: "Failed to update profile image" };
-    }
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { image: imageUrl }
+    });
+    revalidatePath("/settings"); // Refresh the page to show new image
+    return { success: true };
+  } catch (error) {
+    console.error("Profile image update error:", error);
+    return { success: false, error: "Failed to update profile image" };
+  }
 }

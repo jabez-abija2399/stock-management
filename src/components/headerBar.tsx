@@ -34,7 +34,7 @@ export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
 
             <div className="flex items-center gap-4">
 
-                <SearchInput className="w-72 bg-muted/40 border-border/50 focus:bg-background focus:border-primary/50 transition-all rounded-full px-4" placeholder="Search..."
+                <SearchInput className="w-full md:w-72 bg-muted/40 border-border/50 focus:bg-background focus:border-primary/50 transition-all rounded-full px-4" placeholder="Search..."
                     onChange={setSearch} value={search} autofocus={true} />
 
                 <NotificationBell />

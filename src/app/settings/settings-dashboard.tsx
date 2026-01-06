@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { AddUserDialog } from "./user/add-user-dialog"
-import { toggleUserStatus } from "./user/actions"
+import { toggleUserStatus, updateUserRole } from "./user/actions"
 import { updateSystemSettings } from "./system/actions"
 import { toast } from "react-hot-toast"
 import { updatePassword } from "./user/actions"
@@ -48,6 +48,15 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
       toast.success(`User status updated to ${newStatus}`);
     } else {
       toast.error("Failed to update status");
+    }
+  }
+
+  async function handleRoleChange(userId: string, newRole: string) {
+    const result = await updateUserRole(userId, newRole as any);
+    if (result.success) {
+      toast.success(`User role updated to ${newRole}`);
+    } else {
+      toast.error("Failed to update role");
     }
   }
 
@@ -325,6 +334,17 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'INACTIVE')} className="text-red-600">
                                 Deactivate User
                               </DropdownMenuItem>
+                              <div className="h-px bg-muted my-1" />
+                              {user.role !== 'ADMIN' && (
+                                <DropdownMenuItem onClick={() => handleRoleChange(user.id, 'ADMIN')}>
+                                  Promote to Admin
+                                </DropdownMenuItem>
+                              )}
+                              {user.role !== 'STAFF' && (
+                                <DropdownMenuItem onClick={() => handleRoleChange(user.id, 'STAFF')}>
+                                  Demote to Staff
+                                </DropdownMenuItem>
+                              )}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         )}
