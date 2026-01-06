@@ -69,6 +69,8 @@ model Product {
   sku              String             @unique
   description      String?
   image            String?            // URL to product image
+  costPrice        Decimal            @default(0.0)
+  sellPrice        Decimal            @default(0.0)
   categoryId       String
   warehouseId      String
   Category         Category           @relation(fields: [categoryId], references: [id])

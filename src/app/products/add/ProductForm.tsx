@@ -25,6 +25,8 @@ export default function ProductForm({ categories, warehouses }: ProductFormProps
       sku: "",
       description: "",
       image: "",
+      costPrice: 0.0,
+      sellPrice: 0.0,
       categoryId: "",
       warehouseId: "",
     }
@@ -101,6 +103,20 @@ export default function ProductForm({ categories, warehouses }: ProductFormProps
         {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
         <input {...register("sku")} placeholder="SKU" className="w-full" />
         {errors.sku && <p className="text-red-500 text-sm mt-1">{errors.sku.message}</p>}
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-medium text-muted-foreground ml-1 mb-1 block">Cost Price</label>
+            <input type="number" step="0.01" {...register("costPrice")} placeholder="0.00" className="w-full" />
+            {errors.costPrice && <p className="text-red-500 text-sm mt-1">{errors.costPrice.message}</p>}
+          </div>
+          <div>
+            <label className="text-xs font-medium text-muted-foreground ml-1 mb-1 block">Selling Price</label>
+            <input type="number" step="0.01" {...register("sellPrice")} placeholder="0.00" className="w-full" />
+            {errors.sellPrice && <p className="text-red-500 text-sm mt-1">{errors.sellPrice.message}</p>}
+          </div>
+        </div>
+
         <textarea {...register("description")} placeholder="Description (optional)" className="w-full" rows={3} />
         {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description.message}</p>}
         <select {...register("categoryId")} className="w-full">

@@ -22,35 +22,63 @@ interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' |
 
 interface ReportsDashboardProps {
   transactions: SerializedStockTransaction[];
+  products: any[];
 }
 
 const COLORS = ['#0ea5e9', '#22c55e', '#eab308', '#f97316', '#ef4444', '#8b5cf6'];
 
-export default function ReportsDashboard({ transactions }: ReportsDashboardProps) {
+export default function ReportsDashboard({ transactions, products }: ReportsDashboardProps) {
 
   const { currency } = useCurrency();
 
   // --- CALCULATIONS ---
 
-  // 1. Financial Metrics
+  // 1. Inventory Valuation (Asset Value)
+  const inventoryValuation = useMemo(() => {
+    let totalCostValue = 0;
+    let totalRetailValue = 0;
+
+    // Category Breakdown
+    const catAnalysis: { [key: string]: { cost: number, retail: number } } = {};
+
+    products.forEach(p => {
+      const qty = p.Stock.reduce((acc: number, s: any) => acc + s.quantity, 0);
+      const costVal = qty * p.costPrice;
+      const retailVal = qty * p.sellPrice;
+
+      totalCostValue += costVal;
+      totalRetailValue += retailVal;
+
+      if (!catAnalysis[p.Category.name]) {
+        catAnalysis[p.Category.name] = { cost: 0, retail: 0 };
+      }
+      catAnalysis[p.Category.name].cost += costVal;
+      catAnalysis[p.Category.name].retail += retailVal;
+    });
+
+    return {
+      totalCostValue,
+      totalRetailValue,
+      potentialProfit: totalRetailValue - totalCostValue,
+      categoryValuation: Object.entries(catAnalysis).map(([name, data]) => ({ name, ...data }))
+    };
+  }, [products]);
+
+  // 2. Financial Metrics (Transaction Based)
   const financials = useMemo(() => {
     let totalRevenue = 0;
-    let totalCOGS = 0; // Cost of Goods Sold
     let totalExpenses = 0; // Purchase costs
 
     transactions.forEach(t => {
       if (t.type === 'OUT' && t.totalValue) {
         totalRevenue += t.totalValue;
-        // Estimate COGS (If we don't have exact batch tracking, we might need an average cost field on Product)
-        // For now, let's assume margin is roughly tracked or we only calculate Revenue here.
-        // Ideally: COGS += (t.quantity * t.Product.costPrice)
       }
       if (t.type === 'IN' && t.totalCost) {
         totalExpenses += t.totalCost;
       }
     });
 
-    return { totalRevenue, totalExpenses, grossProfit: totalRevenue - (totalExpenses * 0.7) }; // Rough estimate
+    return { totalRevenue, totalExpenses, grossProfit: totalRevenue - (totalExpenses * 0.7) };
   }, [transactions]);
 
   // 2. Daily Activity Data
@@ -143,6 +171,26 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card className="border-primary/20 bg-primary/5">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Inventory Asset Value</CardTitle>
+                  <DollarSign className="h-4 w-4 text-primary" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-primary">{currency}{inventoryValuation.totalCostValue.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground italic">Current cost of stock on hand</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Potential Profit</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">{currency}{inventoryValuation.potentialProfit.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground">Estimated margin from current stock</p>
+                </CardContent>
+              </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Revenue (30d)</CardTitle>
@@ -150,37 +198,16 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{currency}{financials.totalRevenue.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                  <p className="text-xs text-muted-foreground">Sales from last 30 days</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Stock Movements</CardTitle>
-                  <Package className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{transactions.length}</div>
-                  <p className="text-xs text-muted-foreground">in the last 30 days</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Purchases Cost</CardTitle>
+                  <CardTitle className="text-sm font-medium">Purchases Cost (30d)</CardTitle>
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{currency}{financials.totalExpenses.toLocaleString()}</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Net Volume</CardTitle>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">
-                    {dailyData.reduce((acc, curr) => acc + curr.OutUnits, 0)} Units Sold
-                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -272,27 +299,50 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
 
           {/* --- INVENTORY TAB --- */}
           <TabsContent value="inventory" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Stock Movement Volume</CardTitle>
-                <CardDescription>Comparison of Incoming vs Outgoing Units</CardDescription>
-              </CardHeader>
-              <CardContent className="pl-2">
-                <div className="h-[350px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={dailyData}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="date" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Line type="monotone" dataKey="InUnits" stroke="#0ea5e9" strokeWidth={2} name="Stock In (Units)" />
-                      <Line type="monotone" dataKey="OutUnits" stroke="#f97316" strokeWidth={2} name="Stock Out (Units)" />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+              <Card className="col-span-4">
+                <CardHeader>
+                  <CardTitle>Category Valuation</CardTitle>
+                  <CardDescription>Comparison of Cost vs Retail value per category</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-[350px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={inventoryValuation.categoryValuation}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="name" />
+                        <YAxis tickFormatter={(val) => `${currency}${val}`} />
+                        <Tooltip />
+                        <Legend />
+                        <Bar dataKey="cost" name="Inventory Cost" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="retail" name="Retail Value" fill="#22c55e" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="col-span-3">
+                <CardHeader>
+                  <CardTitle>Stock Movement Volume</CardTitle>
+                  <CardDescription>Daily comparison of In vs Out units</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-[350px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={dailyData}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="date" hide />
+                        <YAxis />
+                        <Tooltip />
+                        <Line type="monotone" dataKey="InUnits" stroke="#0ea5e9" strokeWidth={2} name="In" />
+                        <Line type="monotone" dataKey="OutUnits" stroke="#f97316" strokeWidth={2} name="Out" />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
         </Tabs>

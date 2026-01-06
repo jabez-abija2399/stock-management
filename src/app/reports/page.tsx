@@ -89,20 +89,37 @@ export default async function ReportsPage() {
             date: 'desc'
         }
     });
-  const serializedTransactions = transactions.map(t => ({
-    ...t,
-    unitCost: t.unitCost ? Number(t.unitCost) : null,
-    totalCost: t.totalCost ? Number(t.totalCost) : null,
-    unitPrice: t.unitPrice ? Number(t.unitPrice) : null,
-    totalValue: t.totalValue ? Number(t.totalValue) : null,
-  }));
+
+    const products = await prisma.product.findMany({
+        include: {
+            Stock: true,
+            Category: true
+        }
+    });
+
+    const serializedTransactions = transactions.map(t => ({
+        ...t,
+        unitCost: t.unitCost ? Number(t.unitCost) : null,
+        totalCost: t.totalCost ? Number(t.totalCost) : null,
+        unitPrice: t.unitPrice ? Number(t.unitPrice) : null,
+        totalValue: t.totalValue ? Number(t.totalValue) : null,
+    }));
+
+    const serializedProducts = products.map(p => ({
+        ...p,
+        costPrice: Number(p.costPrice),
+        sellPrice: Number(p.sellPrice),
+    }));
 
     return (
         <div className="flex-1 space-y-4 p-8 pt-6">
             <div className="flex items-center justify-between space-y-2">
                 <h2 className="text-3xl font-bold tracking-tight">Analytics & Reports</h2>
             </div>
-            <ReportsDashboard transactions={serializedTransactions} />
+            <ReportsDashboard
+                transactions={serializedTransactions}
+                products={serializedProducts}
+            />
         </div>
     );
 }
