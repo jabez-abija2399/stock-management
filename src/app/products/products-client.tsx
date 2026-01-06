@@ -11,6 +11,8 @@ import { PlusIcon } from "lucide-react";
 
 import Link from "next/link";
 import { ImportProductDialog } from "@/components/products/ImportProductDialog";
+import { printBarcodeLabels } from "@/lib/barcode-service";
+import { Printer } from "lucide-react";
 
 
 interface ProductWithRelations extends Product {
@@ -29,6 +31,7 @@ export default function ProductsClient({ products, categories, warehouses }: Pro
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string[]>([]);
   const [warehouse, setWarehouse] = useState<string[]>([]);
+  const [selectedProducts, setSelectedProducts] = useState<ProductWithRelations[]>([]);
 
   const filtered = products.filter(
     (p) =>
@@ -37,6 +40,15 @@ export default function ProductsClient({ products, categories, warehouses }: Pro
       p.Warehouse.name.toLowerCase().includes(search.toLowerCase()) ||
       p.Category.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleBulkPrint = () => {
+    const items = selectedProducts.map(p => ({
+      sku: p.sku,
+      productName: p.name
+    }));
+    printBarcodeLabels(items);
+  };
+
 
 
 
@@ -75,8 +87,22 @@ export default function ProductsClient({ products, categories, warehouses }: Pro
           selected={warehouse}
           onChange={setWarehouse}
         />
+        {selectedProducts.length > 0 && (
+          <Button
+            variant="outline"
+            onClick={handleBulkPrint}
+            className="mt-4 gap-2 border-primary text-primary hover:bg-primary/5"
+          >
+            <Printer className="w-4 h-4" />
+            Print ({selectedProducts.length}) Labels
+          </Button>
+        )}
       </div>
-      <DataTable columns={columns} data={filtered} />
+      <DataTable
+        columns={columns}
+        data={filtered}
+        onSelectionChange={(rows) => setSelectedProducts(rows as ProductWithRelations[])}
+      />
     </div>
   );
 }

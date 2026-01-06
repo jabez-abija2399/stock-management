@@ -4,6 +4,8 @@ import { ColumnDef } from "@tanstack/react-table"
 import { Product, Category, Warehouse, Stock } from "@/generated/prisma"
 import Link from "next/link"
 
+import { Checkbox } from "@/components/ui/checkbox"
+
 // Define the product type with relations
 interface ProductWithRelations extends Product {
   Category: Category;
@@ -12,6 +14,25 @@ interface ProductWithRelations extends Product {
 }
 
 export const columns: ColumnDef<ProductWithRelations>[] = [
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        checked={table.getIsAllPageRowsSelected()}
+        onChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
   {
     accessorKey: "image",
     header: "Image",
