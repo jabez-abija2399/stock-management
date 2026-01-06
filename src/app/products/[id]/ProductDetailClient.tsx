@@ -13,10 +13,11 @@ import {
     ResponsiveContainer
 } from "recharts"
 import { format } from "date-fns"
-import { Package, Smartphone, ArrowLeft, History, TrendingUp, AlertCircle } from "lucide-react"
+import { Package, Smartphone, ArrowLeft, History, TrendingUp, AlertCircle, Printer } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useCurrency } from "@/app/currency-provider"
+import { printBarcodeLabel } from "@/lib/barcode-service"
 
 export default function ProductDetailClient({ product }: { product: any }) {
     const { currency } = useCurrency();
@@ -200,6 +201,15 @@ export default function ProductDetailClient({ product }: { product: any }) {
                             <Button className="w-full" variant="outline">Sell Out</Button>
                         </Link>
                     </div>
+
+                    <Button
+                        variant="ghost"
+                        className="w-full border border-dashed border-primary/30 text-primary hover:bg-primary/5 gap-2"
+                        onClick={() => printBarcodeLabel(product.sku, product.name)}
+                    >
+                        <Printer className="h-4 w-4" />
+                        Print Barcode Label
+                    </Button>
                 </div>
             </div>
         </div>
