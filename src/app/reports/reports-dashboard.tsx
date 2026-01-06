@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { StockTransaction, Product, Category } from "@/generated/prisma"
 import { Button } from "@/components/ui/button"
 import { DollarSign, Package, TrendingUp, TrendingDown, CreditCard, Download } from "lucide-react"
+import { useCurrency } from "@/app/currency-provider"
 
 interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
   Product: Product & { Category: Category };
@@ -26,6 +27,8 @@ interface ReportsDashboardProps {
 const COLORS = ['#0ea5e9', '#22c55e', '#eab308', '#f97316', '#ef4444', '#8b5cf6'];
 
 export default function ReportsDashboard({ transactions }: ReportsDashboardProps) {
+
+  const { currency } = useCurrency();
 
   // --- CALCULATIONS ---
 
@@ -146,7 +149,7 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${financials.totalRevenue.toLocaleString()}</div>
+                  <div className="text-2xl font-bold">{currency}{financials.totalRevenue.toLocaleString()}</div>
                   <p className="text-xs text-muted-foreground">+20.1% from last month</p>
                 </CardContent>
               </Card>
@@ -166,7 +169,7 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">${financials.totalExpenses.toLocaleString()}</div>
+                  <div className="text-2xl font-bold">{currency}{financials.totalExpenses.toLocaleString()}</div>
                 </CardContent>
               </Card>
               <Card>
@@ -193,7 +196,7 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
                       <BarChart data={dailyData}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                         <XAxis dataKey="date" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                        <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${currency}${value}`} />
                         <Tooltip
                           contentStyle={{ borderRadius: '8px' }}
                           cursor={{ fill: 'transparent' }}
@@ -256,7 +259,7 @@ export default function ReportsDashboard({ transactions }: ReportsDashboardProps
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="date" />
-                      <YAxis tickFormatter={(value) => `$${value}`} />
+                      <YAxis tickFormatter={(value) => `${currency}${value}`} />
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <Tooltip />
                       <Area type="monotone" dataKey="Revenue" stroke="#22c55e" fillOpacity={1} fill="url(#colorRevenue)" />
