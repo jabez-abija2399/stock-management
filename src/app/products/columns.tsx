@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Product, Category, Warehouse, Stock } from "@/generated/prisma"
+import Link from "next/link"
 
 // Define the product type with relations
 interface ProductWithRelations extends Product {
@@ -27,6 +28,11 @@ export const columns: ColumnDef<ProductWithRelations>[] = [
   {
     accessorKey: "name",
     header: "Name",
+    cell: ({ row }) => (
+      <Link href={`/products/${row.original.id}`} className="font-medium text-primary hover:underline">
+        {row.original.name}
+      </Link>
+    )
   },
   {
     accessorKey: "sku",
