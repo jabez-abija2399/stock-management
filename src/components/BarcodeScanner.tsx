@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 import { Html5QrcodeScanner } from "html5-qrcode"
 import {
     Dialog,
@@ -8,7 +8,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+
 
 interface BarcodeScannerProps {
     open: boolean
@@ -43,7 +43,7 @@ export default function BarcodeScanner({ open, onOpenChange, onScan }: BarcodeSc
                         onOpenChange(false); // Close on success
                         scanner?.clear();
                     },
-                    (errorMessage) => {
+                    () => {
                         // Ignore transient errors
                     }
                 );
@@ -63,9 +63,9 @@ export default function BarcodeScanner({ open, onOpenChange, onScan }: BarcodeSc
     }, [open, onScan, onOpenChange]);
 
     return (
-        
-        <Dialog  open={open} onOpenChange={onOpenChange}>
-           <DialogContent className="sm:max-w-md bg-background text-foreground border shadow-lg">
+
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-md bg-background text-foreground border shadow-lg">
                 <DialogHeader>
                     <DialogTitle className="text-center">Scan Barcode</DialogTitle>
                 </DialogHeader>
@@ -77,6 +77,6 @@ export default function BarcodeScanner({ open, onOpenChange, onScan }: BarcodeSc
                 </div>
             </DialogContent>
         </Dialog>
-      
+
     )
 }

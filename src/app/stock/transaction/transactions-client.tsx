@@ -26,10 +26,9 @@ interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' |
 
 interface TransactionsClientProps {
   transactions: SerializedStockTransaction[];
-  products: Product[];
 }
 
-export default function StockTransactionClient({ transactions, products }: TransactionsClientProps) {
+export default function StockTransactionClient({ transactions }: TransactionsClientProps) {
   const [search, setSearch] = useState("");
   const [stockType, setStockType] = useState<string[]>([]);
 

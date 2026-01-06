@@ -1,6 +1,6 @@
 // hooks/useCustomers.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { purchaserSchema, PurchaserInput } from "@/lib/validation/purchaserScema"
+import { PurchaserInput } from "@/lib/validation/purchaserScema"
 
 
 export const usePurchasers = () => {

@@ -1,5 +1,5 @@
 "use client"
-import { Bell, LogOutIcon, MenuIcon, User, } from 'lucide-react';
+import { LogOutIcon, MenuIcon, User, } from 'lucide-react';
 import { Button } from "./ui/button";
 import { signOut, useSession } from 'next-auth/react';
 import SearchInput from './searchInput';

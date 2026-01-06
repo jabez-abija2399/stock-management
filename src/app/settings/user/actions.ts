@@ -59,7 +59,7 @@ export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
     });
     revalidatePath("/settings");
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: "Failed to update status" };
   }
 }
@@ -72,7 +72,7 @@ export async function updateUserRole(userId: string, newRole: Role) {
     });
     revalidatePath("/settings");
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: "Failed to update role" };
   }
 }

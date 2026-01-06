@@ -41,7 +41,7 @@ export async function getSystemSettings() {
     const companyName = settings.find(s => s.key === "COMPANY_NAME")?.value || "Stock Management";
 
     return { currency, companyName };
-  } catch (error) {
+  } catch {
     return { currency: "$", companyName: "Stock Management" };
   }
 }

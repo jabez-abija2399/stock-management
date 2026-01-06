@@ -1,21 +1,16 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { Printer } from "lucide-react"
 
-interface PrintableInvoiceProps {
-    data: any // The transaction object
-    currency: string
-    companyName: string
-}
+
+
 
 export function printInvoice(data: any, currency: string, companyName: string) {
-    // Create a hidden iframe or new window
-    const printWindow = window.open('', '', 'height=600,width=400');
+  // Create a hidden iframe or new window
+  const printWindow = window.open('', '', 'height=600,width=400');
 
-    if (!printWindow) return;
+  if (!printWindow) return;
 
-    const html = `
+  const html = `
     <html>
       <head>
         <title>Receipt #${data.id.slice(-6)}</title>
@@ -55,13 +50,13 @@ export function printInvoice(data: any, currency: string, companyName: string) {
     </html>
   `;
 
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.focus();
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
 
-    // Wait for content to load then print
-    setTimeout(() => {
-        printWindow.print();
-        printWindow.close();
-    }, 250);
+  // Wait for content to load then print
+  setTimeout(() => {
+    printWindow.print();
+    printWindow.close();
+  }, 250);
 }

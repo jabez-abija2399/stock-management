@@ -13,7 +13,7 @@ import {
     ResponsiveContainer
 } from "recharts"
 import { format } from "date-fns"
-import { Package, Smartphone, ArrowLeft, History, TrendingUp, AlertCircle, Printer } from "lucide-react"
+import { Smartphone, ArrowLeft, History, TrendingUp, AlertCircle, Printer } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useCurrency } from "@/app/currency-provider"

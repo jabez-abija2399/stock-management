@@ -20,11 +20,10 @@ interface StockFormProps {
     products: Product[]
     suppliers?: Supplier[]
     customers?: Customer[]
-    warehouses: Warehouse[]
     purchasers?: Purchaser[]
 }
 
-export default function StockForm({ type, products, suppliers = [], customers = [], warehouses, purchasers = [] }: StockFormProps) {
+export default function StockForm({ type, products, suppliers = [], customers = [], purchasers = [] }: StockFormProps) {
     const [loading, setLoading] = useState(false)
     const router = useRouter()
 

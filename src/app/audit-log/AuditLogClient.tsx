@@ -44,7 +44,7 @@ export default function AuditLogClient({ events }: { events: any[] }) {
                                     </div>
                                     {event.notes && (
                                         <p className="text-xs text-muted-foreground mt-2 bg-muted/50 p-2 rounded italic">
-                                            "{event.notes}"
+                                            &quot;{event.notes}&quot;
                                         </p>
                                     )}
                                 </div>
