@@ -5,7 +5,8 @@ import { prisma } from "@/lib/db";
 import { Package, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import Link from "next/link";
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 async function getDashboardStats() {
   const sevenDaysAgo = new Date();

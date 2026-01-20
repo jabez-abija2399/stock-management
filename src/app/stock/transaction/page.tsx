@@ -17,7 +17,8 @@ import StockTransactionClient from "./transactions-client"
 
 // Tell Next.js to cache this page for 60 seconds
 // This means: Don't hit database on every visit
-export const revalidate = 60; // seconds
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function TransactionsPage() {
   // Fetch all data in parallel (faster than sequential)

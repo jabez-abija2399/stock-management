@@ -47,7 +47,7 @@ export default function LoginPage() {
             } else {
                 toast.error(res?.error || "Invalid credentials");
             }
-        } catch (_) {
+        } catch {
             toast.error("An error occurred during login");
         }
     };

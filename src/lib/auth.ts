@@ -1,8 +1,6 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import { compare } from "bcrypt";
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { Adapter } from "next-auth/adapters";
 import { prisma } from "./db";
 
 export const authOptions: NextAuthOptions = {
