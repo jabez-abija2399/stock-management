@@ -6,7 +6,7 @@ import { Adapter } from "next-auth/adapters";
 import { prisma } from "./db";
 
 export const authOptions: NextAuthOptions = {
-    adapter: PrismaAdapter(prisma) as Adapter,
+    // adapter: PrismaAdapter(prisma) as Adapter,
     providers: [
         CredentialsProvider({
             name: "Credentials",
@@ -16,18 +16,30 @@ export const authOptions: NextAuthOptions = {
             },
 
             async authorize(credentials) {
-                if (!credentials?.email || !credentials?.password) return null;
+                console.log("[AUTH DEBUG] Attempt for:", credentials?.email);
+                if (!credentials?.email || !credentials?.password) {
+                    console.log("[AUTH DEBUG] Missing credentials");
+                    return null;
+                }
 
                 const user = await prisma.user.findUnique({
                     where: { email: credentials.email },
                 });
 
-                if (!user) return null;
+                if (!user) {
+                    console.log("[AUTH DEBUG] User not found:", credentials.email);
+                    return null;
+                }
 
+                console.log("[AUTH DEBUG] User found, comparing passwords...");
                 const passwordsMatch = await compare(credentials.password, user.password);
 
-                if (!passwordsMatch) return null;
+                if (!passwordsMatch) {
+                    console.log("[AUTH DEBUG] Password mismatch for:", credentials.email);
+                    return null;
+                }
 
+                console.log("[AUTH DEBUG] Success for:", user.email);
                 return user;
             },
         }),

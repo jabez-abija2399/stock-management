@@ -2,6 +2,7 @@
 
 // components/ProductForm.tsx
 import { useState } from "react"
+import Image from "next/image"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { productSchema, ProductInput } from "@/lib/validation/productSchema"
@@ -82,7 +83,7 @@ export default function ProductForm({ categories, warehouses }: ProductFormProps
         <div className="flex items-center gap-4">
           <div className="h-20 w-20 rounded-md bg-muted border flex items-center justify-center overflow-hidden relative">
             {imageUrl ? (
-              <img src={imageUrl} alt="Preview" className="h-full w-full object-cover" />
+              <Image src={imageUrl} alt="Preview" fill className="object-cover" />
             ) : (
               <span className="text-xs text-muted-foreground">No Image</span>
             )}

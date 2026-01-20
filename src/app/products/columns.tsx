@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Product, Category, Warehouse, Stock } from "@/generated/prisma"
 import Link from "next/link"
+import Image from "next/image"
 
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -37,9 +38,9 @@ export const columns: ColumnDef<ProductWithRelations>[] = [
     accessorKey: "image",
     header: "Image",
     cell: ({ row }) => (
-      <div className="h-10 w-10 rounded-md overflow-hidden bg-muted border flex items-center justify-center">
+      <div className="h-10 w-10 rounded-md overflow-hidden bg-muted border flex items-center justify-center relative">
         {row.original.image ? (
-          <img src={row.original.image} alt={row.original.name} className="h-full w-full object-cover" />
+          <Image src={row.original.image} alt={row.original.name} fill className="object-cover" />
         ) : (
           <span className="text-xs text-muted-foreground font-bold">{row.original.name[0]?.toUpperCase()}</span>
         )}

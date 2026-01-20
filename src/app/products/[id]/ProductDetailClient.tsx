@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -149,7 +150,7 @@ export default function ProductDetailClient({ product }: { product: any }) {
                         <CardContent className="p-0">
                             <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden rounded-t-xl relative">
                                 {product.image ? (
-                                    <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+                                    <Image src={product.image} alt={product.name} fill className="object-cover" />
                                 ) : (
                                     <Smartphone className="h-16 w-16 text-muted-foreground" />
                                 )}

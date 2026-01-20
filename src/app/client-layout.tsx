@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 
 import SideBar from "@/components/sideBar";
@@ -12,21 +13,19 @@ export default function ClientLayout({
   children: React.ReactNode;
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // const pathname = usePathname();
+  const pathname = usePathname();
 
-  // // Check if current route is an auth page
-  // const isAuthPage = pathname?.startsWith('/auth/');
+  // Check if current route is an auth page
+  const isAuthPage = pathname?.startsWith('/auth/');
 
-  // // If it's an auth page, render without sidebar and header
-  // if (isAuthPage) {
-  //   return (
-  //     <Providers>
-  //       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-  //         {children}
-  //       </div>
-  //     </Providers>
-  //   );
-  // }
+  // If it's an auth page, render without sidebar and header
+  if (isAuthPage) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-zinc-950">
+        {children}
+      </div>
+    );
+  }
 
   // For all other pages, render with sidebar and header
   return (

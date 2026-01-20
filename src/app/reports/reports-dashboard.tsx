@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { StockTransaction, Product, Category } from "@/generated/prisma"
 import { Button } from "@/components/ui/button"
-import { DollarSign, Package, TrendingUp, CreditCard, Download } from "lucide-react"
+import { DollarSign, TrendingUp, CreditCard, Download } from "lucide-react"
 import { useCurrency } from "@/app/currency-provider"
 
 interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {

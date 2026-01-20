@@ -22,22 +22,17 @@ export const revalidate = 60; // seconds
 export default async function TransactionsPage() {
   // Fetch all data in parallel (faster than sequential)
   // Promise.all runs all queries at the same time
-  const [transactions, products] = await Promise.all([
-    prisma.stockTransaction.findMany({
-      take: 50, // Limit for build performance
-      orderBy: { date: 'desc' },
-      // Include related data to avoid N+1 queries
-      include: {
-        Product: true,
-        Supplier: true,
-        Customer: true,
-        User: true,
-      },
-    }),
-    prisma.product.findMany({
-      orderBy: { name: 'asc' },
-    }),
-  ]);
+  const transactions = await prisma.stockTransaction.findMany({
+    take: 50, // Limit for build performance
+    orderBy: { date: 'desc' },
+    // Include related data to avoid N+1 queries
+    include: {
+      Product: true,
+      Supplier: true,
+      Customer: true,
+      User: true,
+    },
+  });
 
   // Serialize Decimal fields to numbers for Client Component
   const serializedTransactions = transactions.map(t => ({
@@ -51,7 +46,6 @@ export default async function TransactionsPage() {
   return (
     <StockTransactionClient
       transactions={serializedTransactions}
-      products={products}
     />
   );
 }

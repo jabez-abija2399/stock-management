@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { User } from "@/generated/prisma"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -184,7 +185,7 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
                   className={`h-16 w-16 rounded-full flex items-center justify-center text-2xl font-bold overflow-hidden cursor-pointer ring-2 ring-transparent group-hover:ring-primary transition-all ${uploading ? 'opacity-50' : ''}`}
                 >
                   {currentUser?.image ? (
-                    <img src={currentUser.image} alt="Avatar" className="h-full w-full object-cover" />
+                    <Image src={currentUser.image} alt="Avatar" fill className="object-cover" />
                   ) : (
                     <div className="h-full w-full bg-primary/10 flex items-center justify-center text-primary">
                       {currentUser?.name?.[0] || "U"}

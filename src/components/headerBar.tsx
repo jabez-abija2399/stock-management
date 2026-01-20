@@ -1,5 +1,6 @@
 "use client"
 import { LogOutIcon, MenuIcon, User, } from 'lucide-react';
+import Image from "next/image";
 import { Button } from "./ui/button";
 import { signOut, useSession } from 'next-auth/react';
 import SearchInput from './searchInput';
@@ -41,9 +42,9 @@ export default function HeaderBar({ setMobileMenuOpen }: HeaderBarProps) {
 
                 <div className="flex items-center gap-3 pl-3 border-l border-border/40">
                     <Button variant="ghost" className="text-sm flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-muted/50 text-foreground font-medium" >
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center border border-border overflow-hidden">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 flex items-center justify-center border border-border overflow-hidden relative">
                             {session?.user?.image ? (
-                                <img src={session.user.image} alt="User" className="w-full h-full object-cover" />
+                                <Image src={session.user.image} alt="User" fill className="object-cover" />
                             ) : (
                                 <User className="w-4 h-4 text-primary" />
                             )}

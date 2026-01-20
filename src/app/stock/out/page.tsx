@@ -16,16 +16,13 @@ export const revalidate = 30;
 export default async function StockOutPage() {
     try {
         // Fetch all data in parallel
-        const [products, customers, warehouses] = await Promise.all([
+        const [products, customers] = await Promise.all([
             prisma.product.findMany({
                 orderBy: { name: 'asc' },
                 // Optionally filter to only products with quantity > 0
                 // where: { quantity: { gt: 0 } },
             }),
             prisma.customer.findMany({
-                orderBy: { name: 'asc' },
-            }),
-            prisma.warehouse.findMany({
                 orderBy: { name: 'asc' },
             }),
         ]);
@@ -35,7 +32,6 @@ export default async function StockOutPage() {
                 type="out"
                 products={products}
                 customers={customers}
-                warehouses={warehouses}
             />
         );
     } catch (error) {

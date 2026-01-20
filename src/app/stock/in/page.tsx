@@ -16,14 +16,11 @@ export const revalidate = 30;
 export default async function StockInPage() {
     try {
         // Fetch all data in parallel (faster!)
-        const [products, suppliers, warehouses, purchasers] = await Promise.all([
+        const [products, suppliers, purchasers] = await Promise.all([
             prisma.product.findMany({
                 orderBy: { name: 'asc' },
             }),
             prisma.supplier.findMany({
-                orderBy: { name: 'asc' },
-            }),
-            prisma.warehouse.findMany({
                 orderBy: { name: 'asc' },
             }),
             prisma.purchaser.findMany({
@@ -36,7 +33,6 @@ export default async function StockInPage() {
                 type="in"
                 products={products}
                 suppliers={suppliers}
-                warehouses={warehouses}
                 purchasers={purchasers}
             />
         );

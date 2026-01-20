@@ -12,8 +12,21 @@ interface BulkProductData {
 
 export async function importProducts(products: BulkProductData[]) {
   try {
+    // Get the current user for the transaction history
+    const { getServerSession } = await import("next-auth");
+    const { authOptions } = await import("@/lib/auth"); 
+    const session = await getServerSession(authOptions);
+
     let successCount = 0;
-    const errors = [];
+    const errors: string[] = [];
+
+    // Get or Create a default warehouse
+    let warehouse = await prisma.warehouse.findFirst();
+    if (!warehouse) {
+      warehouse = await prisma.warehouse.create({
+        data: { name: "Main Warehouse", location: "Default Location" }
+      });
+    }
 
     // We process one by one to handle categories safely
     // (Prisma createMany doesn't let us connect relations easily in one go)
@@ -28,19 +41,52 @@ export async function importProducts(products: BulkProductData[]) {
         }
 
         // 2. Create the Product
-        await prisma.product.create({
+        const product = await prisma.product.create({
           data: {
             name: item.name,
             sku: item.sku,
-            quantity: item.quantity,
-            minLevel: item.minLevel,
             categoryId: category.id,
-            // You might want default values for others
+            warehouseId: warehouse.id, // Required by schema
           }
         });
 
-        // 3. Optional: Create an Initial Stock Transaction for the history
-        // If quantity > 0, we should record where it came from (Import)
+        // 3. Create Stock record and Transaction
+        const { recordStockIn } = await import("@/lib/stock-operations");
+        
+        if (item.quantity > 0) {
+            await recordStockIn({
+                productId: product.id,
+                warehouseId: warehouse.id,
+                quantity: item.quantity,
+                userId: session?.user?.id || "system", // Fallback to 'system' if not logged in
+                notes: "Initial bulk import"
+            });
+        } else {
+            // Even if quantity is 0, we should create the stock record for minLevel
+            await prisma.stock.create({
+                data: {
+                    productId: product.id,
+                    warehouseId: warehouse.id,
+                    quantity: 0,
+                    minLevel: item.minLevel
+                }
+            });
+        }
+
+        // 4. Update minLevel if we used recordStockIn (since recordStockIn doesn't set it)
+        if (item.quantity > 0 && item.minLevel !== undefined) {
+            await prisma.stock.update({
+                where: {
+                    productId_warehouseId: {
+                        productId: product.id,
+                        warehouseId: warehouse.id
+                    }
+                },
+                data: {
+                    minLevel: item.minLevel
+                }
+            });
+        }
 
         successCount++;
       } catch (err: any) {

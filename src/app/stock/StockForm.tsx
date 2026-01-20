@@ -13,7 +13,7 @@ import axios from "axios"
 import toast from "react-hot-toast"
 import { useRouter } from "next/navigation"
 
-import { Product, Supplier, Customer, Warehouse, Purchaser } from "@/generated/prisma"
+import { Product, Supplier, Customer, Purchaser } from "@/generated/prisma"
 
 interface StockFormProps {
     type: "in" | "out"
