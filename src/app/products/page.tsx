@@ -42,9 +42,16 @@ export default async function ProductsPage() {
     }),
   ]);
 
+
+  const serializedProducts = products.map((p) => ({
+    ...p,
+    costPrice: p.costPrice.toNumber(),
+    sellPrice: p.sellPrice.toNumber(),
+  }));
+
   return (
     <ProductsClient
-      products={products}
+      products={serializedProducts}
       categories={categories}
       warehouses={warehouses}
     />
