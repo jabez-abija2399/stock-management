@@ -4,8 +4,14 @@ import { ColumnDef } from "@tanstack/react-table"
 import { StockTransaction, Product, Supplier, Customer, User } from "@/generated/prisma"
 import { format } from "date-fns"
 
-interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
-  Product: Product;
+
+export interface SerializedProduct extends Omit<Product, 'costPrice' | 'sellPrice'> {
+  costPrice: number;
+  sellPrice: number;
+}
+
+export interface SerializedStockTransaction extends Omit<StockTransaction, 'unitCost' | 'totalCost' | 'unitPrice' | 'totalValue'> {
+  Product: SerializedProduct;
   Supplier: Supplier | null;
   Customer: Customer | null;
   User: User;
