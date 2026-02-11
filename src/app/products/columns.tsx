@@ -7,14 +7,16 @@ import Image from "next/image"
 
 import { Checkbox } from "@/components/ui/checkbox"
 
-// Define the product type with relations
-interface ProductWithRelations extends Product {
+// Define the product type with relations (serialized for client)
+export interface SerializedProduct extends Omit<Product, 'costPrice' | 'sellPrice'> {
+  costPrice: number;
+  sellPrice: number;
   Category: Category;
   Warehouse: Warehouse;
   Stock: Stock[];
 }
 
-export const columns: ColumnDef<ProductWithRelations>[] = [
+export const columns: ColumnDef<SerializedProduct>[] = [
   {
     id: "select",
     header: ({ table }) => (
