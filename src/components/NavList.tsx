@@ -10,7 +10,10 @@ export default function NavList({ onClick }: { onClick?: () => void }) {
   return (
     <nav className="space-y-1">
       {NAV.map((item) => {
-        const Active = pathname.startsWith(item.href)
+        // Use exact match for root path, startsWith for others
+        const Active = item.href === "/"
+          ? pathname === "/"
+          : pathname.startsWith(item.href)
         const Icon = item.icon
 
         return (
@@ -18,11 +21,10 @@ export default function NavList({ onClick }: { onClick?: () => void }) {
             key={item.href}
             href={item.href}
             onClick={onClick}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${
-              Active
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${Active
                 ? "bg-primary/10 text-primary font-semibold"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+              }`}
           >
             <Icon className="w-5 h-5" />
             <span>{item.name}</span>
