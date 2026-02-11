@@ -42,6 +42,11 @@ export default async function TransactionsPage() {
     totalCost: t.totalCost ? Number(t.totalCost) : null,
     unitPrice: t.unitPrice ? Number(t.unitPrice) : null,
     totalValue: t.totalValue ? Number(t.totalValue) : null,
+    Product: {
+      ...t.Product,
+      costPrice: Number(t.Product.costPrice),
+      sellPrice: Number(t.Product.sellPrice),
+    }
   }));
 
   return (
