@@ -15,9 +15,15 @@ import { useRouter } from "next/navigation"
 
 import { Product, Supplier, Customer, Purchaser } from "@/generated/prisma"
 
+
+export interface SerializedStockProduct extends Omit<Product, "costPrice" | "sellPrice"> {
+    costPrice: number
+    sellPrice: number
+}
+
 interface StockFormProps {
     type: "in" | "out"
-    products: Product[]
+    products: SerializedStockProduct[]
     suppliers?: Supplier[]
     customers?: Customer[]
     purchasers?: Purchaser[]
