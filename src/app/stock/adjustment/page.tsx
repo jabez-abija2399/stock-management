@@ -6,7 +6,13 @@ export const revalidate = 0; // Always fresh for adjustments to ensure accuracy
 export default async function AdjustmentPage() {
     const stocks = await prisma.stock.findMany({
         include: {
-            Product: true,
+            Product: {
+                include: {
+                    Category: true,
+                    Warehouse: true,
+                    Stock: true,
+                }
+            },
             Warehouse: true,
         },
         orderBy: {
@@ -26,7 +32,16 @@ export default async function AdjustmentPage() {
         value: w.id
     }));
 
+    const serializedStocks = stocks.map(stock => ({
+        ...stock,
+        Product: {
+            ...stock.Product,
+            costPrice: stock.Product.costPrice.toNumber(),
+            sellPrice: stock.Product.sellPrice.toNumber(),
+        }
+    }));
+
     return (
-        <AdjustmentClient data={stocks} warehouses={warehouseOptions} />
+        <AdjustmentClient data={serializedStocks} warehouses={warehouseOptions} />
     );
 }
