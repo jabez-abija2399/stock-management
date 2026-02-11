@@ -8,7 +8,13 @@ export default async function StockLevelsPage() {
   // Fetch all stock records with related Product and Warehouse details
   const stocks = await prisma.stock.findMany({
     include: {
-      Product: true,
+      Product: {
+        include: {
+          Category: true,
+          Warehouse: true,
+          Stock: true,
+        }
+      },
       Warehouse: true,
     },
     orderBy: {
@@ -27,9 +33,21 @@ export default async function StockLevelsPage() {
     value: w.id
   }));
 
+  const serializedStocks = stocks.map(stock => ({
+    ...stock,
+    Product: {
+      ...stock.Product,
+      costPrice: stock.Product.costPrice.toNumber(),
+      sellPrice: stock.Product.sellPrice.toNumber(),
+      Category: stock.Product.Category,
+      Warehouse: stock.Product.Warehouse,
+      Stock: stock.Product.Stock,
+    }
+  }));
+
   return (
     <div className="p-6">
-      <StockClient data={stocks} warehouses={warehouseOptions} />
+      <StockClient data={serializedStocks} warehouses={warehouseOptions} />
     </div>
   );
 }
