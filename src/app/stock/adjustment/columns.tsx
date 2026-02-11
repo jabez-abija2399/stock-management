@@ -1,13 +1,15 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { Stock, Product, Warehouse } from "@/generated/prisma"
+import { Stock, Warehouse } from "@/generated/prisma"
 // import { AdjustStockDialog } from "../levels/adjust-stock-dialog"
 import { AdjustStockDialog } from "@/components/stock/AdjustStockDialog";
 
+import { SerializedProduct } from "@/app/products/columns";
+
 // Reuse types or redefine, redefinition is safer for independence
 export type StockWithRelations = Stock & {
-    Product: Product;
+    Product: SerializedProduct;
     Warehouse: Warehouse;
 };
 
@@ -32,14 +34,14 @@ export const columns: ColumnDef<StockWithRelations>[] = [
         },
     },
     {
-    id: "actions",
-    header: "Actions",
-    cell: ({ row }) => (
-        <AdjustStockDialog 
-            stockId={row.original.id} 
-            currentQty={row.original.quantity} 
-            productName={row.original.Product.name} 
-        />
-    )
-}
+        id: "actions",
+        header: "Actions",
+        cell: ({ row }) => (
+            <AdjustStockDialog
+                stockId={row.original.id}
+                currentQty={row.original.quantity}
+                productName={row.original.Product.name}
+            />
+        )
+    }
 ]
