@@ -27,10 +27,17 @@ export default async function StockOutPage() {
             }),
         ]);
 
+
+        const serializedProducts = products.map(p => ({
+            ...p,
+            costPrice: p.costPrice.toNumber(),
+            sellPrice: p.sellPrice.toNumber(),
+        }));
+
         return (
             <StockForm
                 type="out"
-                products={products}
+                products={serializedProducts}
                 customers={customers}
             />
         );
