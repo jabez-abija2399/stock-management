@@ -1,4 +1,4 @@
-// hooks/useCustomers.ts
+// hooks/useWarehouses.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { WarehouseInput } from "@/lib/validation/warehouseSchema"
 
@@ -6,7 +6,7 @@ import { WarehouseInput } from "@/lib/validation/warehouseSchema"
 export const useWarehouses = () => {
   return useQuery({
     queryKey: ["warehouses"],
-    queryFn: async () => fetch("/api/customers").then(res => res.json()),
+    queryFn: async () => fetch("/api/warehouses").then(res => res.json()),
   })
 }
 
@@ -21,7 +21,7 @@ export const useCreateWarehouse = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["customers"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["warehouses"] }),
   })
 }
 
