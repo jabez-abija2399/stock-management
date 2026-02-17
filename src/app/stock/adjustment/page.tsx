@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db"
 import AdjustmentClient from "./adjustment-client"
 
-export const revalidate = 0; // Always fresh for adjustments to ensure accuracy
+export const revalidate = 60; // Cached for 60 seconds
 
 export default async function AdjustmentPage() {
     const stocks = await prisma.stock.findMany({
