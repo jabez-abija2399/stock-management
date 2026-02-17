@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db"
 import ProductForm from "./ProductForm"
 
-export const dynamic = 'force-dynamic'
+// export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 const AddProductPage = async () => {
     const categories = await prisma.category.findMany()
