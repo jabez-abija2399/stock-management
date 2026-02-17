@@ -43,7 +43,7 @@ const SearchInput = (
 
     return (
         <div className={`relative ${className}`}>
-            <FiSearch className="w-5 h-5 absolute left-1 top-1/2 -translate-y-1/2 text-muted-foreground " />
+            <FiSearch className="w-5 h-5 absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground " />
             <Input
                 ref={inputRef}
                 type="text"
@@ -60,7 +60,7 @@ const SearchInput = (
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
+                className="absolute right-4 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
                 onClick={() => setShowScanner(true)}
             >
                 <ScanBarcode className="w-5 h-5 text-muted-foreground hover:text-primary transition-colors" />

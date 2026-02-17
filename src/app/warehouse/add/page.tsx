@@ -1,13 +1,9 @@
-"use client"
 import WarehouseForm from "./WarehouseForm"
 
-const AddWarehousePage = () => {
+export default function AddWarehousePage() {
     return (
-        <div>
-            <h1>Add Warehouse</h1>
+        <div className="py-6">
             <WarehouseForm />
         </div>
     )
 }
-
-export default AddWarehousePage

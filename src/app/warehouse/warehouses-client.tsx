@@ -5,52 +5,45 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
 import { Warehouse } from "@/generated/prisma";
-import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-
-import Link from "next/link";
-
+import { Building2 } from "lucide-react";
+import EntityPageHeader from "@/components/EntityPageHeader";
 
 interface WarehousesClientProps {
   warehouses: Warehouse[];
 }
 
-
-
 export default function WarehousesClient({ warehouses }: WarehousesClientProps) {
   const [search, setSearch] = useState("");
-
 
   const filtered = warehouses.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.location?.toLowerCase().includes(search.toLowerCase())
-
   );
 
-
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex  items-center w-full justify-between">
-        <h1 className="text-3xl font-bold">Warehouses</h1>
-        <Button size="icon"
-          className="flex items-center gap-2 justify-center w-[150px] ">
-          <Link href="/warehouse/add" className="flex items-center gap-2 justify-center w-[150px] ">
-            <PlusIcon className="w-4 h-4" />
-            Add Warehouse
-          </Link>
-        </Button>
-      </div>
-      <div className="flex  items-center gap-4">
+    <div className="flex flex-col gap-6">
+      <EntityPageHeader
+        title="Warehouses"
+        description="Manage your storage locations and warehouse facilities"
+        icon={Building2}
+        addHref="/warehouse/add"
+        addLabel="Add Warehouse"
+        count={warehouses.length}
+        gradientFrom="from-blue-500"
+        gradientTo="to-cyan-600"
+      />
+
+      <div className="flex items-center gap-4">
         <SearchInput
-          className="w-96  mt-4"
-          placeholder="Search Warehouse by name, location"
+          className="w-full max-w-sm"
+          placeholder="Search by name or location..."
           onChange={setSearch}
           value={search}
           autofocus={true}
         />
       </div>
+
       <DataTable columns={columns} data={filtered} />
     </div>
   );
