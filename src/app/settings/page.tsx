@@ -4,16 +4,16 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 
-export const revalidate = 0; // Always fresh data for settings
+export const revalidate = 60; // Cached for 60 seconds
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
   const settings = await prisma.setting.findMany();
-// Convert array to object for easier use
-const systemSettings = {
+  // Convert array to object for easier use
+  const systemSettings = {
     currency: settings.find(s => s.key === 'CURRENCY')?.value || '$',
     companyName: settings.find(s => s.key === 'COMPANY_NAME')?.value || 'Stock App'
-};
+  };
 
   if (!session?.user?.email) {
     redirect("/auth/login");
