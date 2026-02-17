@@ -17,8 +17,8 @@ import ProductsClient from "./products-client"
 
 // Tell Next.js to cache this page for 60 seconds
 // This means: Don't hit database on every visit
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ProductsPage() {
   // Fetch all data in parallel (faster than sequential)
