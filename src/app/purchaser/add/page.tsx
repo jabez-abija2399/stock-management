@@ -1,13 +1,9 @@
-"use client"
 import PurchaserForm from "./purchaserForm"
 
-const AddPurchaserPage = () => {
+export default function AddPurchaserPage() {
     return (
-        <div>
-            <h1>Add Purchaser</h1>
+        <div className="py-6">
             <PurchaserForm />
         </div>
     )
 }
-
-export default AddPurchaserPage
