@@ -1,13 +1,9 @@
-"use client"
-import CustomerForm from "./CategoryForm"
+import CategoryForm from "./CategoryForm"
 
-const AddCustomerPage = () => {
+export default function AddCategoryPage() {
     return (
-        <div>
-            <h1>Add Customer</h1>
-            <CustomerForm />
+        <div className="py-6">
+            <CategoryForm />
         </div>
     )
 }
-
-export default AddCustomerPage
