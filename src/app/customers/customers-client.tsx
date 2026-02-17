@@ -5,21 +5,15 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
 import { Customer } from "@/generated/prisma";
-import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-
-import Link from "next/link";
-
+import { Users } from "lucide-react";
+import EntityPageHeader from "@/components/EntityPageHeader";
 
 interface CustomersClientProps {
   customers: Customer[];
 }
 
-
-
 export default function CustomersClient({ customers }: CustomersClientProps) {
   const [search, setSearch] = useState("");
-
 
   const filtered = customers.filter(
     (p) =>
@@ -27,32 +21,31 @@ export default function CustomersClient({ customers }: CustomersClientProps) {
       p.phone?.toLowerCase().includes(search.toLowerCase()) ||
       p.email?.toLowerCase().includes(search.toLowerCase()) ||
       p.address?.toLowerCase().includes(search.toLowerCase())
-
   );
 
-
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex  items-center w-full justify-between">
-        <h1 className="text-3xl font-bold">Customers</h1>
-        <Button size="icon" asChild
-          className="flex items-center gap-2 justify-center w-[150px] ">
-          <Link href="/customers/add" className="flex items-center gap-2 justify-center w-[150px] ">
-            <PlusIcon className="w-4 h-4" />
-            Add Customer
-          </Link>
-        </Button>
-      </div>
-      <div className="flex  items-center gap-4">
+    <div className="flex flex-col gap-6">
+      <EntityPageHeader
+        title="Customers"
+        description="Manage your customer database and contact information"
+        icon={Users}
+        addHref="/customers/add"
+        addLabel="Add Customer"
+        count={customers.length}
+        gradientFrom="from-emerald-500"
+        gradientTo="to-teal-600"
+      />
+
+      <div className="flex items-center gap-4">
         <SearchInput
-          className="w-96  mt-4"
-          placeholder="Search Customer by name, phone, email, or address"
+          className="w-full max-w-sm"
+          placeholder="Search by name, phone, email, or address..."
           onChange={setSearch}
           value={search}
           autofocus={true}
         />
       </div>
+
       <DataTable columns={columns} data={filtered} />
     </div>
   );
