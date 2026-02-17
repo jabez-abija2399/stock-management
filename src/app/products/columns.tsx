@@ -130,7 +130,7 @@ export const columns: ColumnDef<SerializedProduct>[] = [
     accessorKey: "Category.name",
     header: "Category",
     cell: ({ row }) => (
-      <Badge variant="secondary" className="font-normal text-xs bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300 hover:bg-violet-200">
+      <Badge variant="destructive" className="font-normal text-xs bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-900 hover:bg-violet-200">
         {row.original.Category.name}
       </Badge>
     ),
