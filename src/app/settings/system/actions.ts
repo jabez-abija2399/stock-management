@@ -23,6 +23,7 @@ export async function updateSystemSettings(formData: FormData) {
     });
 
     revalidatePath("/"); // Update everywhere that uses these settings
+    import("next/cache").then(({ revalidateTag }) => revalidateTag("system-settings"));
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -30,18 +31,24 @@ export async function updateSystemSettings(formData: FormData) {
   }
 }
 
-export async function getSystemSettings() {
-  try {
-    const settings = await prisma.setting.findMany({
-      where: { key: { in: ["CURRENCY", "COMPANY_NAME"] } }
-    });
+import { unstable_cache } from "next/cache";
 
-    // Convert array to object
-    const currency = settings.find(s => s.key === "CURRENCY")?.value || "$";
-    const companyName = settings.find(s => s.key === "COMPANY_NAME")?.value || "Stock Management";
+export const getSystemSettings = unstable_cache(
+  async () => {
+    try {
+      const settings = await prisma.setting.findMany({
+        where: { key: { in: ["CURRENCY", "COMPANY_NAME"] } }
+      });
 
-    return { currency, companyName };
-  } catch {
-    return { currency: "$", companyName: "Stock Management" };
-  }
-}
+      // Convert array to object
+      const currency = settings.find(s => s.key === "CURRENCY")?.value || "$";
+      const companyName = settings.find(s => s.key === "COMPANY_NAME")?.value || "Stock Management";
+
+      return { currency, companyName };
+    } catch {
+      return { currency: "$", companyName: "Stock Management" };
+    }
+  },
+  ["system-settings"], // Cache key
+  { revalidate: 3600, tags: ["system-settings"] } // Revalidate every hour
+);
