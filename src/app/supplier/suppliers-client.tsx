@@ -5,70 +5,47 @@ import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import SearchInput from "@/components/searchInput";
 import { Supplier } from "@/generated/prisma";
-import DropdownFilter from "@/components/DropdownFilter";
-import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-
-import Link from "next/link";
-
+import { Truck } from "lucide-react";
+import EntityPageHeader from "@/components/EntityPageHeader";
 
 interface SuppliersClientProps {
     suppliers: Supplier[];
 }
 
-
-
 export default function SuppliersClient({ suppliers }: SuppliersClientProps) {
     const [search, setSearch] = useState("");
-    const [supplier, setSupplier] = useState<string[]>([]);
-    // Optional: filter products based on search
-
 
     const filtered = suppliers.filter(
         (p) =>
             p.name.toLowerCase().includes(search.toLowerCase()) ||
-            p.id.toLowerCase().includes(search.toLowerCase()) ||
             p.email?.toLowerCase().includes(search.toLowerCase()) ||
             p.phone?.toLowerCase().includes(search.toLowerCase()) ||
             p.address?.toLowerCase().includes(search.toLowerCase())
-
     );
 
-
-
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex  items-center w-full justify-between">
-                <h1 className="text-3xl font-bold">Suppliers</h1>
-                <Button size="icon"
-                    className="flex items-center gap-2 justify-center w-[150px] ">
-                    <Link href="/supplier/add" className="flex items-center gap-2 justify-center w-[150px] ">
-                        <PlusIcon className="w-4 h-4" />
-                        Add Supplier
-                    </Link>
-                </Button>
-            </div>
-            <div className="flex  items-center gap-4">
+        <div className="flex flex-col gap-6">
+            <EntityPageHeader
+                title="Suppliers"
+                description="Manage your suppliers and vendor partnerships"
+                icon={Truck}
+                addHref="/supplier/add"
+                addLabel="Add Supplier"
+                count={suppliers.length}
+                gradientFrom="from-rose-500"
+                gradientTo="to-pink-600"
+            />
+
+            <div className="flex items-center gap-4">
                 <SearchInput
-                    className="w-96  mt-4"
-                    placeholder="Search Supplier by name, ID, email, phone, or address"
+                    className="w-full max-w-sm"
+                    placeholder="Search by name, email, phone, or address..."
                     onChange={setSearch}
                     value={search}
                     autofocus={true}
                 />
-                <DropdownFilter
-                    label="All Suppliers"
-                    options={suppliers.map((supplier) => ({ label: supplier.name, value: supplier.id }))}
-                    selected={supplier}
-                    onChange={setSupplier}
-                />
-                <DropdownFilter
-                    label="All Suppliers"
-                    options={suppliers.map((supplier) => ({ label: supplier.name, value: supplier.id }))}
-                    selected={supplier}
-                    onChange={setSupplier}
-                />
             </div>
+
             <DataTable columns={columns} data={filtered} />
         </div>
     );

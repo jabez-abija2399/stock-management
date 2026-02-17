@@ -1,13 +1,9 @@
-// import { prisma } from "@/lib/db"
 import SupplierForm from "./SupplierForm"
 
-const AddSupplierPage = async () => {
+export default function AddSupplierPage() {
     return (
-        <div>
-            <h1>Add Supplier</h1>
+        <div className="py-6">
             <SupplierForm />
         </div>
     )
 }
-
-export default AddSupplierPage
