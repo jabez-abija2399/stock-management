@@ -5,6 +5,8 @@ import { DataTable } from "@/app/products/data-table"
 import { columns, StockWithRelations } from "./columns"
 import SearchInput from "@/components/searchInput"
 import DropdownFilter from "@/components/DropdownFilter"
+import EntityPageHeader from "@/components/EntityPageHeader"
+import { ClipboardList } from "lucide-react"
 
 interface AdjustmentClientProps {
     data: StockWithRelations[]
@@ -28,20 +30,29 @@ export default function AdjustmentClient({ data, warehouses }: AdjustmentClientP
     });
 
     return (
-        <div className="space-y-6 p-6">
-            <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight">Stock Adjustment</h1>
-                <p className="text-muted-foreground">Find a product to perform a stocktake correction.</p>
-            </div>
+        <div className="flex flex-col gap-6 p-4">
+            <EntityPageHeader
+                title="Stock Adjustment"
+                description="Perform stock corrections, cycle counts, and inventory reconciliations"
+                icon={ClipboardList}
+                addHref="#" // No add button needed here, actions are per row
+                addLabel="" // Hidden
+                count={data.length}
+                gradientFrom="from-slate-500"
+                gradientTo="to-gray-600"
+            />
+            {/* Hide the add button since we passed empty label/href */}
+            <style jsx global>{`
+                a[href="#"] { display: none; }
+            `}</style>
 
             <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                <div className="w-full md:w-96">
-                    <SearchInput
-                        placeholder="Search SKU or Product Name..."
-                        value={search}
-                        onChange={setSearch}
-                    />
-                </div>
+                <SearchInput
+                    className="w-full md:w-96"
+                    placeholder="Search by SKU or Product Name..."
+                    value={search}
+                    onChange={setSearch}
+                />
                 <DropdownFilter
                     label="Filter by Warehouse"
                     options={warehouses}

@@ -1,10 +1,3 @@
-/**
- * Component: StockForm
- * 
- * Purpose: Form for recording stock movements (in/out)
- * Used by: /stock/in/page.tsx and /stock/out/page.tsx
- */
-
 "use client"
 
 import React, { useState } from "react"
@@ -12,9 +5,17 @@ import { Button } from "@/components/ui/button"
 import axios from "axios"
 import toast from "react-hot-toast"
 import { useRouter } from "next/navigation"
-
-import { Product, Supplier, Customer, Purchaser } from "@/generated/prisma"
-
+import { Product, Supplier, Customer, Purchaser, Category, Warehouse } from "@/generated/prisma"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { ArrowDownCircle, ArrowUpCircle, CalendarIcon, Loader2 } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { format } from "date-fns"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 export interface SerializedStockProduct extends Omit<Product, "costPrice" | "sellPrice"> {
     costPrice: number
@@ -31,6 +32,7 @@ interface StockFormProps {
 
 export default function StockForm({ type, products, suppliers = [], customers = [], purchasers = [] }: StockFormProps) {
     const [loading, setLoading] = useState(false)
+    const [date, setDate] = useState<Date>()
     const router = useRouter()
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -49,7 +51,7 @@ export default function StockForm({ type, products, suppliers = [], customers = 
                 supplierId: formData.get("supplier") || null,
                 purchaserId: formData.get("purchaser") || null,
                 batchNumber: formData.get("batchNumber") || null,
-                expiryDate: formData.get("expiryDate") || null,
+                expiryDate: date ? date.toISOString() : null,
                 condition: formData.get("condition") || null,
             }
         } else {
@@ -69,7 +71,9 @@ export default function StockForm({ type, products, suppliers = [], customers = 
             await axios.post(endpoint, data)
             toast.success(`Stock ${type === "in" ? "In" : "Out"} recorded successfully`)
             router.refresh()
+            // Optional: Redirect or reset form
             e.currentTarget.reset()
+            setDate(undefined)
         } catch (error: any) {
             console.error("Stock transaction error:", error)
             toast.error(error.response?.data?.error || "Something went wrong")
@@ -78,179 +82,220 @@ export default function StockForm({ type, products, suppliers = [], customers = 
         }
     }
 
+    const isStockIn = type === "in"
+    const ThemeIcon = isStockIn ? ArrowDownCircle : ArrowUpCircle
+    const gradientClass = isStockIn ? "from-emerald-500 to-green-600" : "from-amber-500 to-red-600"
+    const buttonClass = isStockIn ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"
+
     return (
-        <form onSubmit={handleSubmit} className="space-y-4 p-4 max-w-2xl">
-            <h1 className="text-2xl font-bold">
-                Stock {type === "in" ? "In" : "Out"}
-            </h1>
-
-            {/* Product selection */}
-            <div>
-                <label className="block text-sm font-medium mb-1">Product *</label>
-                <select name="product" required className="border rounded p-2 w-full">
-                    <option value="">Select product</option>
-                    {products.map((p) => (
-                        <option key={p.id} value={p.id}>
-                            {p.name} ({p.sku})
-                        </option>
-                    ))}
-                </select>
-            </div>
-
-            {/* Quantity */}
-            <div>
-                <label className="block text-sm font-medium mb-1">Quantity *</label>
-                <input
-                    type="number"
-                    name="quantity"
-                    min="1"
-                    placeholder="Quantity"
-                    required
-                    className="border rounded p-2 w-full"
-                />
-            </div>
-
-            {type === "in" ? (
-                <>
-                    {/* Stock In specific fields */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Unit Cost *</label>
-                        <input
-                            type="number"
-                            name="unitCost"
-                            min="0"
-                            step="0.01"
-                            placeholder="Unit cost"
-                            required
-                            className="border rounded p-2 w-full"
-                        />
+        <div className="max-w-3xl mx-auto py-8">
+            <Card className="shadow-lg border-0 bg-gradient-to-b from-card to-card/80">
+                <CardHeader className="pb-6">
+                    <div className="flex items-center gap-4 mb-2">
+                        <div className={`flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${gradientClass} shadow-lg`}>
+                            <ThemeIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <CardTitle className="text-2xl font-bold">
+                                {isStockIn ? "Receive Stock (In)" : "Dispatch Stock (Out)"}
+                            </CardTitle>
+                            <CardDescription className="text-base">
+                                {isStockIn
+                                    ? "Record incoming inventory from suppliers"
+                                    : "Record outgoing inventory for sales or other reasons"}
+                            </CardDescription>
+                        </div>
                     </div>
+                </CardHeader>
+                <CardContent>
+                    <form onSubmit={handleSubmit} className="space-y-6">
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Supplier</label>
-                        <select name="supplier" className="border rounded p-2 w-full">
-                            <option value="">Select supplier (optional)</option>
-                            {suppliers.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                        {/* Common Fields Section */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2 md:col-span-2">
+                                <Label htmlFor="product">Product <span className="text-destructive">*</span></Label>
+                                <div className="relative">
+                                    <select
+                                        name="product"
+                                        required
+                                        className="flex h-11 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                                    >
+                                        <option value="">Select product...</option>
+                                        {products.map((p) => (
+                                            <option key={p.id} value={p.id}>
+                                                {p.name} — SKU: {p.sku}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Purchaser</label>
-                        <select name="purchaser" className="border rounded p-2 w-full">
-                            <option value="">Select purchaser (optional)</option>
-                            {purchasers.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="quantity">Quantity <span className="text-destructive">*</span></Label>
+                                <Input
+                                    type="number"
+                                    name="quantity"
+                                    min="1"
+                                    placeholder="e.g. 100"
+                                    required
+                                    className="h-11"
+                                />
+                            </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Batch Number</label>
-                        <input
-                            type="text"
-                            name="batchNumber"
-                            placeholder="Batch number (optional)"
-                            className="border rounded p-2 w-full"
-                        />
-                    </div>
+                            <div className="space-y-2">
+                                <Label htmlFor={isStockIn ? "unitCost" : "unitPrice"}>
+                                    {isStockIn ? "Unit Cost" : "Unit Price"} <span className="text-destructive">*</span>
+                                </Label>
+                                <div className="relative">
+                                    <span className="absolute left-3 top-3 text-muted-foreground text-sm">$</span>
+                                    <Input
+                                        type="number"
+                                        name={isStockIn ? "unitCost" : "unitPrice"}
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        required
+                                        className="pl-7 h-11"
+                                    />
+                                </div>
+                            </div>
+                        </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Expiry Date</label>
-                        <input
-                            type="date"
-                            name="expiryDate"
-                            className="border rounded p-2 w-full"
-                        />
-                    </div>
+                        <div className="h-px bg-border my-2" />
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Condition</label>
-                        <input
-                            type="text"
-                            name="condition"
-                            placeholder="Condition (e.g., Good, Damaged)"
-                            className="border rounded p-2 w-full"
-                        />
-                    </div>
-                </>
-            ) : (
-                <>
-                    {/* Stock Out specific fields */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Reason *</label>
-                        <select name="reason" required className="border rounded p-2 w-full">
-                            <option value="">Select reason</option>
-                            <option value="SALE">Sale</option>
-                            <option value="RETURN">Return</option>
-                            <option value="DAMAGE">Damage</option>
-                            <option value="EXPIRED">Expired</option>
-                            <option value="OTHER">Other</option>
-                        </select>
-                    </div>
+                        {/* Conditional Fields */}
+                        {isStockIn ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <Label htmlFor="supplier">Supplier</Label>
+                                    <div className="relative">
+                                        <select
+                                            name="supplier"
+                                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                                        >
+                                            <option value="">Select supplier (optional)</option>
+                                            {suppliers.map((s) => (
+                                                <option key={s.id} value={s.id}>{s.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Unit Price *</label>
-                        <input
-                            type="number"
-                            name="unitPrice"
-                            min="0"
-                            step="0.01"
-                            placeholder="Unit price"
-                            required
-                            className="border rounded p-2 w-full"
-                        />
-                    </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="purchaser">Purchaser</Label>
+                                    <div className="relative">
+                                        <select
+                                            name="purchaser"
+                                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                                        >
+                                            <option value="">Select purchaser (optional)</option>
+                                            {purchasers.map((p) => (
+                                                <option key={p.id} value={p.id}>{p.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Customer</label>
-                        <select name="customer" className="border rounded p-2 w-full">
-                            <option value="">Select customer (optional)</option>
-                            {customers.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="batchNumber">Batch Number</Label>
+                                    <Input name="batchNumber" placeholder="Optional batch ID" />
+                                </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Invoice ID</label>
-                        <input
-                            type="text"
-                            name="invoiceId"
-                            placeholder="Invoice/Receipt ID (optional)"
-                            className="border rounded p-2 w-full"
-                        />
-                    </div>
+                                <div className="space-y-2 flex flex-col">
+                                    <Label htmlFor="expiryDate" className="mb-2">Expiry Date</Label>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant={"outline"}
+                                                className={cn(
+                                                    "w-full justify-start text-left font-normal h-10",
+                                                    !date && "text-muted-foreground"
+                                                )}
+                                            >
+                                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                                {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <Calendar
+                                                mode="single"
+                                                selected={date}
+                                                onSelect={setDate}
+                                                initialFocus
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <input type="hidden" name="expiryDate" value={date?.toISOString() || ''} />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label htmlFor="condition">Condition</Label>
+                                    <Input name="condition" placeholder="e.g. Good, Damaged, Refurbished" />
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label htmlFor="reason">Reason <span className="text-destructive">*</span></Label>
+                                    <div className="relative">
+                                        <select
+                                            name="reason"
+                                            required
+                                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                                        >
+                                            <option value="">Select reason...</option>
+                                            <option value="SALE">Sale</option>
+                                            <option value="RETURN">Return to Vendor</option>
+                                            <option value="DAMAGE">Damage / Loss</option>
+                                            <option value="EXPIRED">Expired</option>
+                                            <option value="OTHER">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Notes</label>
-                        <textarea
-                            name="notes"
-                            placeholder="Additional notes (optional)"
-                            className="border rounded p-2 w-full"
-                            rows={3}
-                        />
-                    </div>
-                </>
-            )}
+                                <div className="space-y-2">
+                                    <Label htmlFor="customer">Customer</Label>
+                                    <div className="relative">
+                                        <select
+                                            name="customer"
+                                            className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none"
+                                        >
+                                            <option value="">Select customer (optional)</option>
+                                            {customers.map((c) => (
+                                                <option key={c.id} value={c.id}>{c.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
 
-            <Button
-                type="submit"
-                className="w-full"
-                disabled={loading}
-            >
-                {loading
-                    ? "Saving..."
-                    : `Save ${type === "in" ? "Incoming" : "Outgoing"} Stock`
-                }
-            </Button>
-        </form>
+                                <div className="space-y-2">
+                                    <Label htmlFor="invoiceId">Invoice / Reference ID</Label>
+                                    <Input name="invoiceId" placeholder="e.g. INV-2024-001" />
+                                </div>
+
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label htmlFor="notes">Additional Notes</Label>
+                                    <Textarea name="notes" placeholder="Any extra details about this transaction..." rows={3} className="resize-none" />
+                                </div>
+                            </div>
+                        )}
+
+                        <Button
+                            type="submit"
+                            className={`w-full h-11 text-lg font-medium shadow-md transition-all ${buttonClass} text-white mt-4`}
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <span className="flex items-center gap-2">
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    Processing...
+                                </span>
+                            ) : (
+                                isStockIn ? "Confirm Stock Receipt" : "Confirm Stock Dispatch"
+                            )}
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
+        </div>
     )
 }
