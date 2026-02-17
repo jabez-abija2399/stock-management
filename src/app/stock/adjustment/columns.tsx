@@ -3,22 +3,28 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, ArrowLeftRight } from "lucide-react"
-import {
+import { ArrowLeftRight } from "lucide-react"
+/* import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu" */
 import { Stock, Product, Category, Warehouse } from "@/generated/prisma"
 import { useState } from "react"
 import { AdjustmentDialog } from "@/components/stock/AdjustmentDialog"
 
+// Helper type for serialized product
+type SerializedProduct = Omit<Product, "costPrice" | "sellPrice"> & {
+    costPrice: number
+    sellPrice: number
+}
+
 // Define the shape of data including relations
 export type StockWithRelations = Stock & {
-    Product: Product & {
+    Product: SerializedProduct & {
         Category: Category
         Warehouse: Warehouse
         Stock: Stock[]
