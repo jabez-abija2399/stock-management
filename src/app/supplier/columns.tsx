@@ -2,35 +2,84 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Supplier } from "@/generated/prisma"
+import { Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useDeleteSupplier } from "@/lib/hooks/useSuppliers"
+import toast from "react-hot-toast"
+import { useRouter } from "next/navigation"
+
+function DeleteSupplierButton({ id }: { id: string }) {
+  const deleteSupplier = useDeleteSupplier()
+  const router = useRouter()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+      onClick={() => {
+        if (confirm("Are you sure you want to delete this supplier?")) {
+          deleteSupplier.mutate(id, {
+            onSuccess: () => {
+              toast.success("Supplier deleted")
+              router.refresh()
+            },
+            onError: (error) => toast.error(error.message),
+          })
+        }
+      }}
+      disabled={deleteSupplier.isPending}
+    >
+      <Trash2 className="w-4 h-4" />
+    </Button>
+  )
+}
 
 export const columns: ColumnDef<Supplier>[] = [
- 
   {
-    accessorKey: "id",
-    header: "Supplier ID",
+    id: "index",
+    header: "#",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground text-sm font-medium">
+        {row.index + 1}
+      </span>
+    ),
+    size: 50,
   },
   {
     accessorKey: "name",
     header: "Supplier Name",
+    cell: ({ row }) => (
+      <span className="font-medium">{row.original.name}</span>
+    ),
   },
   {
     accessorKey: "email",
-    header: "Supplier Email",
+    header: "Email",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground">{row.original.email || "—"}</span>
+    ),
   },
   {
     accessorKey: "phone",
-    header: "Supplier Phone",
+    header: "Phone",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground">{row.original.phone || "—"}</span>
+    ),
   },
   {
     accessorKey: "address",
-    header: "Supplier Address",
+    header: "Address",
+    cell: ({ row }) => (
+      <span className="text-muted-foreground truncate max-w-[200px] inline-block">
+        {row.original.address || "—"}
+      </span>
+    ),
   },
-  // {
-  //   accessorKey: "createdAt",
-  //   header: "Supplier Created At",
-  // },
-  // {
-  //   accessorKey: "updatedAt",
-  //   header: "Supplier Updated At",
-  // },
+  {
+    id: "actions",
+    header: "",
+    cell: ({ row }) => <DeleteSupplierButton id={row.original.id} />,
+    size: 50,
+  },
 ]
