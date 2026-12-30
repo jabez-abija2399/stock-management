@@ -1,9 +1,12 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import { getUserWithRole, NOT_ALLOWED } from "@/lib/auth/guard"
 import { revalidatePath } from "next/cache"
 
 export async function updateSystemSettings(formData: FormData) {
+  if (!(await getUserWithRole("SUPER_ADMIN"))) return NOT_ALLOWED;
+
   const currency = formData.get("currency") as string;
   const companyName = formData.get("companyName") as string;
 

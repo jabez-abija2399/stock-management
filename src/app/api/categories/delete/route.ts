@@ -1,8 +1,12 @@
+import { denyUnless } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function DELETE(req: Request) {
   try {
+    const denied = await denyUnless("STAFF");
+    if (denied) return denied;
+
     const { id } = await req.json();
 
     if (!id) {

@@ -1,14 +1,15 @@
 import { prisma } from "@/lib/db"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { requireRole } from "@/lib/auth/roles"
 import { redirect } from "next/navigation"
 import AuditLogClient from "./AuditLogClient";
 
 export default async function AuditLogPage() {
     // 1. Security check: Only Admins should see the global audit log
     const session = await getServerSession(authOptions);
-    if (!session?.user || session.user.role === 'STAFF') {
-        redirect("/dashboard");
+    if (!session?.user || !requireRole(session, "ADMIN")) {
+        redirect("/");
     }
 
     // 2. Fetch the latest 100 events from the entire system

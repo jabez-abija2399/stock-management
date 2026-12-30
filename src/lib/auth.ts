@@ -37,6 +37,10 @@ export const authOptions: NextAuthOptions = {
                     return null;
                 }
 
+                if (user.status !== "ACTIVE") {
+                    return null;
+                }
+
                 console.log("[AUTH DEBUG] Success for:", user.email);
                 return user;
             },
@@ -56,13 +60,10 @@ export const authOptions: NextAuthOptions = {
     // //     },
     // // }
     callbacks: {
-        async jwt({ token, user, trigger, session }) {
+        async jwt({ token, user }) {
             if (user) {
                 token.role = user.role;
                 token.id = user.id;
-            }
-            if (trigger === "update" && session) {
-                return { ...token, ...session }
             }
             return token;
         },
@@ -73,10 +74,11 @@ export const authOptions: NextAuthOptions = {
                 // Fetch latest user data from DB to ensure image/role are fresh
                 const user = await prisma.user.findUnique({
                     where: { id: token.sub },
-                    select: { image: true, role: true, name: true }
+                    select: { image: true, role: true, name: true, status: true }
                 });
 
-                if (user) {
+                // No role for deleted or deactivated users, so every role check fails
+                if (user?.status === "ACTIVE") {
                     session.user.image = user.image;
                     session.user.role = user.role as string;
                     session.user.name = user.name;

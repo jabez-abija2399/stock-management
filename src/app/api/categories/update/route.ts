@@ -1,3 +1,4 @@
+import { denyUnless } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import { categorySchema } from "@/lib/validation/categorySchema";
 import { NextResponse } from "next/server";
@@ -5,6 +6,9 @@ import { z } from "zod";
 
 export async function PUT(req: Request) {
   try {
+    const denied = await denyUnless("STAFF");
+    if (denied) return denied;
+
     const body = await req.json();
     const result = categorySchema
       .extend({ id: z.string().uuid() })

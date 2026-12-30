@@ -13,8 +13,7 @@ import { z } from "zod";
 const registerSchema = z.object({
     name: z.string().min(1, "Name is required"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    role: z.enum(["SUPER_ADMIN", "ADMIN", "STAFF", "VIEWER"]),
+    password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 export async function POST(req: Request) {
@@ -27,7 +26,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: errorMessage }, { status: 400 });
         }
 
-        const { name, email, password, role } = validation.data;
+        const { name, email, password } = validation.data;
 
         const existingUser = await prisma.user.findUnique({
             where: { email }
@@ -44,7 +43,8 @@ export async function POST(req: Request) {
                 name,
                 email,
                 password: hashedPassword,
-                role,
+                // Public sign-up is read-only. A super admin raises the role in Settings.
+                role: "VIEWER",
                 updatedAt: new Date(),
             },
         });

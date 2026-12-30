@@ -28,9 +28,11 @@ import { supabase } from "@/lib/supabase" // You must create this file first
 import { updateProfileImage } from "./user/actions"
 import { Loader2 } from "lucide-react" // For loading state
 
+type SafeUser = Omit<User, "password">
+
 interface SettingsDashboardProps {
-  currentUser: User | null;
-  allUsers: User[];
+  currentUser: SafeUser | null;
+  allUsers: SafeUser[];
   systemSettings: {
     currency: string;
     companyName: string;
@@ -48,7 +50,7 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
     if (result.success) {
       toast.success(`User status updated to ${newStatus}`);
     } else {
-      toast.error("Failed to update status");
+      toast.error(result.error || "Failed to update status");
     }
   }
 
@@ -57,7 +59,7 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
     if (result.success) {
       toast.success(`User role updated to ${newRole}`);
     } else {
-      toast.error("Failed to update role");
+      toast.error(result.error || "Failed to update role");
     }
   }
 
@@ -96,7 +98,7 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
       }
 
       // 3. Save to DB
-      const result = await updateProfileImage(currentUser.id, publicUrl);
+      const result = await updateProfileImage(publicUrl);
 
       if (result.success) {
         toast.success("Profile picture updated!");
@@ -238,9 +240,6 @@ export default function SettingsDashboard({ currentUser, allUsers, systemSetting
           </CardHeader>
           <CardContent>
             <form action={async (formData) => {
-              // We append the ID here since it's not in a visible field
-              formData.append("userId", currentUser?.id || "");
-
               const res = await updatePassword(formData);
               if (res.success) {
                 toast.success("Password updated successfully");

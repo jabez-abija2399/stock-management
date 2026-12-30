@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import { getUserWithRole, NOT_ALLOWED } from "@/lib/auth/guard"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcrypt"
 import { Role } from "@/generated/prisma"
@@ -8,6 +9,8 @@ import { UserStatus } from "@/generated/prisma"
 
 // We verify the data type using TypeScript
 export async function createUser(formData: FormData) {
+  if (!(await getUserWithRole("SUPER_ADMIN"))) return NOT_ALLOWED;
+
   // 1. Extract data from the form
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
@@ -52,6 +55,10 @@ export async function createUser(formData: FormData) {
 
 
 export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
+  const admin = await getUserWithRole("SUPER_ADMIN");
+  if (!admin) return NOT_ALLOWED;
+  if (admin.id === userId) return { success: false, error: "You can't change your own status" };
+
   try {
     await prisma.user.update({
       where: { id: userId },
@@ -65,6 +72,10 @@ export async function toggleUserStatus(userId: string, newStatus: UserStatus) {
 }
 
 export async function updateUserRole(userId: string, newRole: Role) {
+  const admin = await getUserWithRole("SUPER_ADMIN");
+  if (!admin) return NOT_ALLOWED;
+  if (admin.id === userId) return { success: false, error: "You can't change your own role" };
+
   try {
     await prisma.user.update({
       where: { id: userId },
@@ -78,11 +89,14 @@ export async function updateUserRole(userId: string, newRole: Role) {
 }
 
 export async function updatePassword(formData: FormData) {
+  // Always the signed-in user, never an id sent by the browser
+  const me = await getUserWithRole("VIEWER");
+  if (!me) return NOT_ALLOWED;
+  const userId = me.id;
   const currentPassword = formData.get("currentPassword") as string;
   const newPassword = formData.get("newPassword") as string;
   const confirmPassword = formData.get("confirmPassword") as string;
-  const userId = formData.get("userId") as string;
-  if (!currentPassword || !newPassword || !confirmPassword || !userId) {
+  if (!currentPassword || !newPassword || !confirmPassword) {
     return { success: false, error: "All fields are required" };
   }
   if (newPassword !== confirmPassword) {
@@ -109,10 +123,13 @@ export async function updatePassword(formData: FormData) {
 
 // Existing imports...
 
-export async function updateProfileImage(userId: string, imageUrl: string) {
+export async function updateProfileImage(imageUrl: string) {
+  const me = await getUserWithRole("VIEWER");
+  if (!me) return NOT_ALLOWED;
+
   try {
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: me.id },
       data: { image: imageUrl }
     });
     revalidatePath("/settings"); // Refresh the page to show new image

@@ -1,12 +1,11 @@
 "use server"
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
-import { getServerSession } from "next-auth" // Use this for NextAuth v4
-import { authOptions } from "@/lib/auth"    // Import your options
+import { getUserWithRole, NOT_ALLOWED } from "@/lib/auth/guard"
 export async function adjustStock(stockId: string, newQuantity: number, reason: string) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session?.user) return { success: false, error: "Unauthorized" };
+        const user = await getUserWithRole("STAFF");
+        if (!user) return NOT_ALLOWED;
 
 
         // 1. Get current stock info
@@ -31,7 +30,7 @@ export async function adjustStock(stockId: string, newQuantity: number, reason: 
                     productId: currentStock.productId,
                     quantity: Math.abs(difference),
                     notes: `Stocktake Correction: ${reason} (system was ${currentStock.quantity}, counted ${newQuantity})`,
-                    userId: session.user.id,
+                    userId: user.id,
                     // If difference is negative, it's effectively an 'OUT', if positive an 'IN'
                     // We mark it as ADJUSTMENT type but use notes to explain direction
                 }

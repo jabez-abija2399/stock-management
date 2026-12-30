@@ -11,11 +11,15 @@
  * Returns: Array of category objects with pagination metadata
  */
 
+import { denyUnless } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   try {
+    const denied = await denyUnless("VIEWER");
+    if (denied) return denied;
+
     // Extract query parameters from the URL
     const { searchParams } = new URL(req.url);
 

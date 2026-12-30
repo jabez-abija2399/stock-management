@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import { getUserWithRole, NOT_ALLOWED } from "@/lib/auth/guard"
 
 interface BulkProductData {
   name: string
@@ -12,10 +13,9 @@ interface BulkProductData {
 
 export async function importProducts(products: BulkProductData[]) {
   try {
-    // Get the current user for the transaction history
-    const { getServerSession } = await import("next-auth");
-    const { authOptions } = await import("@/lib/auth"); 
-    const session = await getServerSession(authOptions);
+    // Also recorded in the transaction history
+    const user = await getUserWithRole("STAFF");
+    if (!user) return NOT_ALLOWED;
 
     let successCount = 0;
     const errors: string[] = [];
@@ -58,7 +58,7 @@ export async function importProducts(products: BulkProductData[]) {
                 productId: product.id,
                 warehouseId: warehouse.id,
                 quantity: item.quantity,
-                userId: session?.user?.id || "system", // Fallback to 'system' if not logged in
+                userId: user.id,
                 notes: "Initial bulk import"
             });
         } else {

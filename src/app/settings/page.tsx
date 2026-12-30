@@ -4,8 +4,6 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 
-export const revalidate = 60; // Cached for 60 seconds
-
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
   const settings = await prisma.setting.findMany();
@@ -21,13 +19,14 @@ export default async function SettingsPage() {
 
   // 1. Fetch current user
   const currentUser = await prisma.user.findUnique({
-    where: { email: session.user.email }
+    where: { email: session.user.email },
+    omit: { password: true }
   });
 
-  // 2. Fetch all users
-  const users = await prisma.user.findMany({
-    orderBy: { createdAt: 'desc' }
-  });
+  // 2. Fetch all users, only for the Team tab. Password hashes never go to the browser.
+  const users = currentUser?.role === 'SUPER_ADMIN'
+    ? await prisma.user.findMany({ orderBy: { createdAt: 'desc' }, omit: { password: true } })
+    : [];
 
   // Fallback if current user in DB is missing but session exists (rare edge case)
   if (!currentUser) {

@@ -1,9 +1,13 @@
+import { denyUnless } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import { categorySchema } from "@/lib/validation/categorySchema";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
+    const denied = await denyUnless("STAFF");
+    if (denied) return denied;
+
     const body = await req.json();
     const validation = categorySchema.safeParse(body);
 

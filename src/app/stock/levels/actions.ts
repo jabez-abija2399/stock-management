@@ -1,9 +1,12 @@
 "use server"
 
 import { prisma } from "@/lib/db"
+import { getUserWithRole, NOT_ALLOWED } from "@/lib/auth/guard"
 import { revalidatePath } from "next/cache"
 
 export async function updateStockLevel(stockId: string, minLevel: number | null) {
+  if (!(await getUserWithRole("STAFF"))) return NOT_ALLOWED;
+
   try {
     await prisma.stock.update({
       where: { id: stockId },
@@ -31,6 +34,8 @@ export async function submitStockAdjustment(
   newQuantity: number,
   reason: string
 ) {
+  if (!(await getUserWithRole("STAFF"))) return NOT_ALLOWED;
+
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return { success: false, error: "Unauthorized" };
 
